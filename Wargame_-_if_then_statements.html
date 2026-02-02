@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Daily Profiler — IF/THEN Rulebook (NY Session / Wargame)</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#0f1620;
+      --panel2:#0c121a;
+      --text:#d6e2f0;
+      --muted:#8ea3b8;
+      --border:rgba(255,255,255,.08);
+      --shadow:0 12px 40px rgba(0,0,0,.55);
+      --accent:#7c5cff;
+      --accent2:#22d3ee;
+      --good:#22c55e;
+      --bad:#ef4444;
+      --warn:#f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color-scheme: dark;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 700px at 12% -10%, rgba(124,92,255,.28), transparent 60%),
+        radial-gradient(1000px 700px at 100% 0%, rgba(34,211,238,.18), transparent 55%),
+        var(--bg);
+      color:var(--text);
+    }
+
+    .wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+    .top{
+      display:flex; gap:12px; align-items:flex-end; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:.2px;
+      font-weight:700;
+    }
+    .sub{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+      max-width:80ch;
+    }
+
+    .controls{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      margin-top:6px;
+    }
+    .search{
+      display:flex; align-items:center; gap:10px;
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 12px;
+      box-shadow: var(--shadow);
+      min-width:min(520px, 95vw);
+    }
+    .search input{
+      width:100%;
+      background:transparent;
+      border:0;
+      outline:none;
+      color:var(--text);
+      font-size:13px;
+    }
+    .pill{
+      font-family:var(--mono);
+      font-size:11px;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.02);
+      color:var(--muted);
+      cursor:pointer;
+      user-select:none;
+    }
+    .pill:hover{border-color:rgba(124,92,255,.55); color:var(--text)}
+    .pill.primary{
+      border-color:rgba(124,92,255,.6);
+      background:rgba(124,92,255,.12);
+      color:var(--text);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+      margin-top:14px;
+    }
+
+    details{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    summary{
+      list-style:none;
+      cursor:pointer;
+      padding:14px 14px;
+      display:flex; align-items:center; gap:12px;
+    }
+    summary::-webkit-details-marker{display:none}
+    .chev{
+      width:10px; height:10px;
+      border-right:2px solid var(--muted);
+      border-bottom:2px solid var(--muted);
+      transform:rotate(-45deg);
+      transition:transform .15s ease, border-color .15s ease;
+      margin-left:2px;
+    }
+    details[open] .chev{transform:rotate(45deg); border-color:var(--text)}
+    .cat{
+      display:flex; flex-direction:column; gap:2px;
+      flex:1;
+    }
+    .cat-title{
+      font-size:13px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .cat-desc{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .count{
+      font-family:var(--mono);
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      color:var(--muted);
+    }
+
+    .rules{
+      border-top:1px solid var(--border);
+      padding:12px 14px 14px;
+      background:rgba(0,0,0,.12);
+    }
+    .rule{
+      border:1px solid rgba(255,255,255,.06);
+      background:rgba(255,255,255,.02);
+      border-radius:14px;
+      padding:12px 12px;
+      margin:10px 0;
+    }
+    .rule-head{
+      display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:8px;
+    }
+    .rule-name{
+      font-weight:700;
+      font-size:12.5px;
+      letter-spacing:.15px;
+    }
+    .tags{
+      display:flex; gap:6px; align-items:center; flex-wrap:wrap;
+    }
+    .tag{
+      font-family:var(--mono);
+      font-size:10.5px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.07);
+      color:var(--muted);
+      background:rgba(255,255,255,.02);
+    }
+    .btn{
+      font-family:var(--mono);
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      cursor:pointer;
+    }
+    .btn:hover{border-color:rgba(34,211,238,.55)}
+    .logic{
+      font-family:var(--mono);
+      font-size:12px;
+      line-height:1.55;
+      white-space:pre-wrap;
+      margin:0;
+      color:#e7f0ff;
+    }
+    .logic .if{color:var(--accent2)}
+    .logic .then{color:var(--accent)}
+    .logic .note{color:var(--muted)}
+    .foot{
+      margin-top:18px;
+      color:var(--muted);
+      font-size:12px;
+      border-top:1px dashed rgba(255,255,255,.10);
+      padding-top:14px;
+    }
+    .kbd{
+      font-family:var(--mono);
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.03);
+      padding:2px 6px;
+      border-radius:8px;
+      font-size:11px;
+      color:var(--text);
+    }
+    .home-btn{
+      position:fixed;
+      top:20px;
+      right:20px;
+      padding:12px 20px;
+<a href="index.html" class="home-btn">
+  <span>←</span>
+  <span>Home</span>
+</a>
+      background:rgba(124,92,255,.15);
+      border:1px solid rgba(124,92,255,.4);
+      border-radius:12px;
+      color:var(--text);
+      text-decoration:none;
+      font-size:13px;
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      box-shadow:0 4px 20px rgba(124,92,255,.2);
+      transition:all 0.3s ease;
+      z-index:9999;
+    }
+    .home-btn:hover{
+      background:rgba(124,92,255,.25);
+      border-color:rgba(124,92,255,.6);
+      transform:translateY(-2px);
+      box-shadow:0 6px 25px rgba(124,92,255,.35);
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Daily Profiler — IF/THEN Rulebook</h1>
+      <p class="sub">
+        Rules-only playbook: everything expressed as explicit <span class="kbd">IF → THEN</span> statements, grouped by category.
+        Use search to filter. Copy any rule card to build a checklist or automation.
+      </p>
+    </div>
+
+    <div class="controls">
+      <div class="search">
+        <span style="color:var(--muted);font-family:var(--mono);font-size:12px;">/</span>
+        <input id="q" placeholder="Search rules… (e.g., '7:30–8:30', 'NY1', 'false', '10:15', 'P12', 'midnight', '#timecutoff', '#reversal')" />
+      </div>
+      <div class="pill primary" id="openAll">Open all</div>
+      <div class="pill" id="closeAll">Close all</div>
+      <div class="pill" id="clear">Clear</div>
+    </div>
+  </div>
+
+  <div id="grid" class="grid"></div>
+
+  <div class="foot">
+    <div><span class="kbd">Tip</span> Search is tag-aware. Example: type <span class="kbd">#ny1</span>, <span class="kbd">#box</span>, <span class="kbd">#reversal</span>, <span class="kbd">#volume</span>, <span class="kbd">#risk</span>.</div>
+  </div>
+</div>
+
+<script>
+  // ---- DATA: Categories + IF/THEN rules (same content, cleaned titles) ----
+  const CATS = [
+    {
+      id:"setup",
+      title:"Core setup & “don’t guess” rules",
+      desc:"Premarket framing: box first, then eliminate scenarios.",
+      rules:[
+        rule("Define the 7:30–8:30 box",
+`<span class="if">IF</span> it’s NY session prep
+<span class="then">THEN</span> define the 7:30–8:30 range as the “fixed constant” box.`,"#ny1 #box #setup"),
+        rule("Assume 4 scenarios until proven otherwise",
+`<span class="if">IF</span> the box is defined
+<span class="then">THEN</span> assume 4 NY1 scenarios exist (long/short × true/false) until price eliminates some.`,"#ny1 #box #setup"),
+        rule("No breakout = no commitment",
+`<span class="if">IF</span> price has not broken out of the 7:30–8:30 box
+<span class="then">THEN</span> do not commit to a single scenario; keep all 4 on the table.`,"#ny1 #box #discipline"),
+        rule("Breakout = narrow to ~2 scenarios",
+`<span class="if">IF</span> price breaks one side of the box
+<span class="then">THEN</span> narrow the scenario set via process-of-elimination so you’re weighting ~2 scenarios, not 4.`,"#ny1 #box #process"),
+        rule("If you can’t narrow, you wait",
+`<span class="if">IF</span> you cannot narrow from 4 → 2 scenarios
+<span class="then">THEN</span> wait; do not force a trade while probabilities remain split across all outcomes.`,"#ny1 #discipline #process")
+      ]
+    },
+
+    {
+      id:"timecutoffs",
+      title:"Time-anchored probability rules",
+      desc:"Turn probabilities on/off by their time windows.",
+      rules:[
+        rule("Probability is time-conditional",
+`<span class="if">IF</span> a level’s “high probability” is concentrated inside a prime window
+<span class="then">THEN</span> treat edge as decaying after the window; don’t trade the tail like it’s the main case.`,"#timecutoff #probability"),
+        rule("Midnight cutoff",
+`<span class="if">IF</span> midnight is not touched by about 9:45–10:00
+<span class="then">THEN</span> let it go (stop treating it like the high-prob case).`,"#timecutoff #midnight"),
+        rule("Settlement expectation decays after the anchor",
+`<span class="if">IF</span> settlement / gap-fill expectations were a key plan element but aren’t engaging by ~9:45
+<span class="then">THEN</span> reduce expectation and stop building the day around it.`,"#timecutoff #settlement"),
+        rule("Primary + secondary mode discipline",
+`<span class="if">IF</span> a level has a primary hit window and a later secondary mode
+<span class="then">THEN</span> keep it “on” only through those windows; after that, turn it off.`,"#timecutoff #process"),
+        rule("Box crossback expiry",
+`<span class="if">IF</span> the “false” box crossback does not happen by ~10:15
+<span class="then">THEN</span> let that probability go; stop expecting the crossback as a main driver.`,"#timecutoff #box #false #1015"),
+        rule("Globex open fades if prime time passes",
+`<span class="if">IF</span> Globex open is “in play” but prime time has passed without engagement
+<span class="then">THEN</span> treat it as largely spent; don’t insist on it as the next target.`,"#timecutoff #globex"),
+        rule("P12 mid decays after prime-time window",
+`<span class="if">IF</span> P12 mid is a magnet but the mode→median window has passed without engagement
+<span class="then">THEN</span> treat the likelihood as dropping by the minute.`,"#timecutoff #p12"),
+        rule("Multiple missed retracements = strong market inference",
+`<span class="if">IF</span> multiple high-prob retracements fail to hit by their anchor times
+<span class="then">THEN</span> infer a strong market; stop fighting it.`,"#timecutoff #strength"),
+        rule("Strong market = buy dips logic",
+`<span class="if">IF</span> market is showing strong-market behavior
+<span class="then">THEN</span> bias to buying dips / continuation logic instead of forcing mean reversion.`,"#strength #continuation")
+      ]
+    },
+
+    {
+      id:"scenarios",
+      title:"NY1 scenarios from the 7:30–8:30 box",
+      desc:"True vs false behavior and expectations.",
+      rules:[
+        rule("Break up = long true/false",
+`<span class="if">IF</span> price breaks up out of the 7:30–8:30 box
+<span class="then">THEN</span> the day is in long-true or long-false space until invalidated.`,"#ny1 #box #long"),
+        rule("Break down = short true/false",
+`<span class="if">IF</span> price breaks down out of the 7:30–8:30 box
+<span class="then">THEN</span> the day is in short-true or short-false space until invalidated.`,"#ny1 #box #short"),
+        rule("False definition",
+`<span class="if">IF</span> scenario = false
+<span class="then">THEN</span> expectation is “bridge to the other side of the 7:30–8:30 box by ~11:30.”`,"#ny1 #false #1130"),
+        rule("True definition",
+`<span class="if">IF</span> scenario = true
+<span class="then">THEN</span> expectation is “do NOT reach the other side of the 7:30–8:30 box by ~11:30.”`,"#ny1 #true #1130"),
+        rule("Default lean to false (until disproven)",
+`<span class="if">IF</span> you have a clean box breakout and no invalidation yet
+<span class="then">THEN</span> baseline expectation leans toward a false (crossback) path more often than not, until time anchors kill it.`,"#ny1 #false #process"),
+        rule("Long false path sketch",
+`<span class="if">IF</span> long-false is the active path
+<span class="then">THEN</span> expect break up first, then rotation down to cross/bridge the opposite side of the box.`,"#ny1 #false #long"),
+        rule("Long true path sketch",
+`<span class="if">IF</span> long-true is the active path
+<span class="then">THEN</span> expect “up and to the right”; do not require the box crossback.`,"#ny1 #true #long"),
+        rule("Long true reduces retracement expectations",
+`<span class="if">IF</span> long-true is in play and price is accepting higher
+<span class="then">THEN</span> don’t insist on deep morning retracements; expectations decay with time.`,"#ny1 #true #timecutoff")
+      ]
+    },
+
+    {
+      id:"realism",
+      title:"Realistic target rules (distro / DRO filter)",
+      desc:"Targets must fit the morning’s remaining range.",
+      rules:[
+        rule("Overspent Asia/London reduces NY1 room",
+`<span class="if">IF</span> Asia + London already spent large range
+<span class="then">THEN</span> reduce expectation of far targets during NY1 morning.`,"#targets #distro"),
+        rule("Anomaly move warning",
+`<span class="if">IF</span> a target requires an “anomaly move” relative to distribution
+<span class="then">THEN</span> treat it as lower-likelihood and require stronger confirmation.`,"#targets #distro #anomaly"),
+        rule("If range suggests room, don’t cap the day early",
+`<span class="if">IF</span> the distribution check suggests you still have room
+<span class="then">THEN</span> allow continuation to higher-prob levels; don’t prematurely cap expectations.`,"#targets #distro"),
+        rule("Cash flow first, then extension",
+`<span class="if">IF</span> you’re choosing between a normal checkpoint and an extended target
+<span class="then">THEN</span> take the realistic checkpoint first (cash flow), then extend only if conditions remain aligned.`,"#targets #cashflow")
+      ]
+    },
+
+    {
+      id:"open",
+      title:"Market open behavior rules",
+      desc:"9:30 as pivot + interaction logic.",
+      rules:[
+        rule("Market open range as pivot box",
+`<span class="if">IF</span> you mark market open high/low as a gray box
+<span class="then">THEN</span> treat it as a major pivot because price often expands away from it.`,"#930 #levels #pivot"),
+        rule("Bread-and-butter reclaim setup (example logic)",
+`<span class="if">IF</span> P12 mid is floating above AND market open makes a new low, then reclaims above market open
+<span class="then">THEN</span> treat it as a bread-and-butter long setup.`,"#p12 #930 #setup"),
+        rule("Above 9:00 + above 9:30 range = buy bias",
+`<span class="if">IF</span> price is above the 9:00 reference AND above the 9:30 one-minute range
+<span class="then">THEN</span> bias = buy (treat sells as higher risk without reversal confirmation).`,"#bias #930 #0900"),
+        rule("Downside targets require reversal confirmation",
+`<span class="if">IF</span> you want downside targets (midnight / Globex / P12 mid)
+<span class="then">THEN</span> require the four-step reversal confirmation; don’t short on “hit rate” alone.`,"#reversal #targets")
+      ]
+    },
+
+    {
+      id:"reversal",
+      title:"Four-step reversal engine",
+      desc:"Authorization rules for reversal engagement.",
+      rules:[
+        rule("Upside reversal (down → up) checklist",
+`<span class="if">IF</span> Step 1: price gets above 9:30 reference
+<span class="then">THEN</span> reversal checklist is in progress.
+<span class="if">IF</span> Step 2: price gets above 9:00 50%
+<span class="then">THEN</span> odds improve.
+<span class="if">IF</span> Step 3: 10:00 takes out 9:00 high
+<span class="then">THEN</span> reversal is significantly confirmed.
+<span class="if">IF</span> Step 4: print an “instat low” in Q1 of 10:00
+<span class="then">THEN</span> pivot is locked; trade ideas can follow for hours.`,"#reversal #long #1000 #0900 #930"),
+        rule("Downside reversal (up → down) checklist",
+`<span class="if">IF</span> Step 1: price gets below the 9:30 one-minute range
+<span class="then">THEN</span> downside reversal checklist is in progress.
+<span class="if">IF</span> Step 2: price gets below 9:00 50%
+<span class="then">THEN</span> odds improve.
+<span class="if">IF</span> Step 3: 10:00 takes out 9:00 low
+<span class="then">THEN</span> reversal is significantly confirmed.
+<span class="if">IF</span> Step 4: print an “instat high” in Q1 of 10:00
+<span class="then">THEN</span> pivot is locked; trade ideas can follow for hours.`,"#reversal #short #1000 #0900 #930"),
+        rule("No reversal = don’t size like reversal",
+`<span class="if">IF</span> the four-step reversal is not appearing
+<span class="then">THEN</span> do not size like a reversal trader; assume true/continuation is more likely.`,"#reversal #risk #discipline"),
+        rule("Scale with steps, not before",
+`<span class="if">IF</span> you are trading a reversal thesis
+<span class="then">THEN</span> position size as steps confirm (scale with confirmation rather than full send).`,"#reversal #risk #process")
+      ]
+    },
+
+    {
+      id:"true",
+      title:"True-structure rules",
+      desc:"Continuation behavior when reversals fail to appear.",
+      rules:[
+        rule("True structure = reversal signatures absent",
+`<span class="if">IF</span> true structure is expected
+<span class="then">THEN</span> you should not see the full four-step reversal signature.`,"#true #structure"),
+        rule("Example true behavior (box reference)",
+`<span class="if">IF</span> true structure is active (example case)
+<span class="then">THEN</span> price fails to take the relevant 7:30–8:30 boundary and continues the directional expectation into ~11:30.`,"#true #box #1130"),
+        rule("Highest probable structure “up and to the right”",
+`<span class="if">IF</span> highest probable structure is “up and to the right”
+<span class="then">THEN</span> trust the structure and buy dips instead of forcing countertrend sells.`,"#true #buythedip"),
+        rule("Probabilities drop when acceptance shifts",
+`<span class="if">IF</span> price is accepting above key opens / control references
+<span class="then">THEN</span> downside probabilities drop dramatically; stop expecting the downside path.`,"#true #acceptance #bias")
+      ]
+    },
+
+    {
+      id:"levels",
+      title:"Level interaction rules (bounce vs continuation)",
+      desc:"Responsiveness at stacked levels and what failure implies.",
+      rules:[
+        rule("Stacked levels: expect a reaction first",
+`<span class="if">IF</span> price approaches stacked levels
+<span class="then">THEN</span> look for responsiveness/bounce at each level first before assuming a full break.`,"#levels #reaction"),
+        rule("No bounce = next deeper target becomes active",
+`<span class="if">IF</span> price cannot bounce at stacked levels
+<span class="then">THEN</span> allow the next deeper target to become active.`,"#levels #targets"),
+        rule("Below P12 mid without reclaim = bias to P12 low",
+`<span class="if">IF</span> you get below P12 mid and cannot reclaim above it
+<span class="then">THEN</span> bias shifts toward P12 low.`,"#p12 #levels"),
+        rule("After prime time, headline hit-rate isn’t the same",
+`<span class="if">IF</span> a level has a big headline hit-rate but its prime time passed
+<span class="then">THEN</span> treat it as low-prob now; don’t trade it like it’s still 80–90%.`,"#timecutoff #levels")
+      ]
+    },
+
+    {
+      id:"settlement",
+      title:"Settlement + gap-fill fib rules",
+      desc:"Conditional targets that must be turned on with IF/THEN triggers.",
+      rules:[
+        rule("Build the 9:30→settlement fib (conditional targets)",
+`<span class="if">IF</span> you build a fib from 9:30 open to settlement
+<span class="then">THEN</span> treat 25/50/75/100% as conditional targets depending on day conditions.`,"#settlement #fib"),
+        rule("Partial fills are valid expectations when conditions match",
+`<span class="if">IF</span> the day/condition cluster supports settlement fill behavior
+<span class="then">THEN</span> expect partials (25/50/75) and possibly full gap fill.`,"#settlement #targets"),
+        rule("Probabilities require a trigger statement",
+`<span class="if">IF</span> a probability requires a specific trigger to be “on”
+<span class="then">THEN</span> do not assume it’s on without the trigger statement.`,"#process #probability")
+      ]
+    },
+
+    {
+      id:"strength",
+      title:"Strong market rules",
+      desc:"When missed retracements mean momentum dominates.",
+      rules:[
+        rule("Missed retracements = strong market",
+`<span class="if">IF</span> midnight / Globex / P12 mid are high-prob but can’t hit by the anchor
+<span class="then">THEN</span> conclude the market is very strong.`,"#strength #timecutoff"),
+        rule("Align with strength (don’t fight headline stats)",
+`<span class="if">IF</span> market is very strong
+<span class="then">THEN</span> stop caring about the headline hit-rate and align with strength (buy dips / continuation).`,"#strength #continuation"),
+        rule("Multi-timeframe momentum up = don’t force sells",
+`<span class="if">IF</span> multiple timeframes are pushing up (momentum aligned)
+<span class="then">THEN</span> do not force sells unless the sell-side reversal signature appears.`,"#strength #reversal")
+      ]
+    },
+
+    {
+      id:"execution",
+      title:"Execution + target-taking rules",
+      desc:"Cash flow, extensions, and protection.",
+      rules:[
+        rule("Big overnight move = prioritize cash flow",
+`<span class="if">IF</span> overnight already moved a lot
+<span class="then">THEN</span> prioritize cash-flow targets instead of hunting full extension immediately.`,"#cashflow #execution"),
+        rule("“Cover the queen” before extension",
+`<span class="if">IF</span> you choose to press for extension
+<span class="then">THEN</span> cover the queen (protect the position / manage risk) before trying to extend.`,"#risk #execution"),
+        rule("0.05% target = morning high-prob (as used)",
+`<span class="if">IF</span> your measured target is 0.05%
+<span class="then">THEN</span> treat it as an all-round high probable morning target in this framework.`,"#targets #05"),
+        rule("0.07% target = time-window specific (as used)",
+`<span class="if">IF</span> your measured target is 0.07%
+<span class="then">THEN</span> treat it as primarily tied to the stated early-hour window behavior (not an all-day target).`,"#targets #07 #timecutoff"),
+        rule("Pay yourself at first TP (as described)",
+`<span class="if">IF</span> you hit the first measured take-profit
+<span class="then">THEN</span> commonly take a larger partial (e.g., ~2/3) and leave a smaller runner for extension.`,"#cashflow #targets")
+      ]
+    },
+
+    {
+      id:"volume",
+      title:"Volume filter rules",
+      desc:"Low participation changes how you trust movement/targets.",
+      rules:[
+        rule("Low volume makes targets harder",
+`<span class="if">IF</span> volume/participation is lower
+<span class="then">THEN</span> directional movement is harder and statistical targets are harder to meet.`,"#volume #targets"),
+        rule("Very low volume threshold changes expectations",
+`<span class="if">IF</span> volume is extremely low (example threshold used: ~30% or less)
+<span class="then">THEN</span> treat breakouts differently; expect more chop/fakeouts and less follow-through.`,"#volume #risk"),
+        rule("Volume flip improves breakout trust",
+`<span class="if">IF</span> volume flips from low → high
+<span class="then">THEN</span> the breakout after the flip is more trustworthy than the breakout during low volume.`,"#volume #breakout"),
+        rule("Filter is most useful in Asia/London",
+`<span class="if">IF</span> you’re using the volume filter
+<span class="then">THEN</span> it’s mainly for Asia/London conditions (less critical during high-volume RTH).`,"#volume #session")
+      ]
+    },
+
+    {
+      id:"timing",
+      title:"High/low timing & chapter rules",
+      desc:"Where the day tends to pivot and why it matters.",
+      rules:[
+        rule("Pivot-window awareness (cluster logic)",
+`<span class="if">IF</span> the framework expects extremes to cluster in early pivot windows
+<span class="then">THEN</span> treat those windows as meaningful for bias decisions (not random noise).`,"#windows #pivot"),
+        rule("“New low at 9:30 then grind up” structure (as used)",
+`<span class="if">IF</span> the day type expectation is “new low at 9:30 then grind up”
+<span class="then">THEN</span> watch for that behavior and trade it, rather than inventing a different day type.`,"#structure #930"),
+        rule("8:30–11:30 is the primary NY1 decision chapter",
+`<span class="if">IF</span> you’re in NY1
+<span class="then">THEN</span> treat 8:30–11:30 as the primary decision chapter for scenario confirmation and execution.`,"#ny1 #1130 #session")
+      ]
+    },
+
+    {
+      id:"gates",
+      title:"Practical gating rules",
+      desc:"When to engage vs stay out.",
+      rules:[
+        rule("Don’t engage until key level interaction occurs",
+`<span class="if">IF</span> your plan requires interaction with key levels (example: P12 mid / midnight attempts)
+<span class="then">THEN</span> stay out until that interaction occurs.`,"#discipline #levels"),
+        rule("No reversal steps = stop trying to trade reversal",
+`<span class="if">IF</span> your plan requires a reversal but price refuses to show the reversal steps
+<span class="then">THEN</span> stop trying to trade the reversal scenario.`,"#reversal #discipline"),
+        rule("If a probability needs an IF/THEN, don’t assume it",
+`<span class="if">IF</span> a probability requires a specific IF/THEN trigger to turn on
+<span class="then">THEN</span> do not assume it’s active without that trigger.`,"#process #probability #discipline")
+      ]
+    }
+  ];
+
+  function rule(name, logic, tags){
+    return { name, logic, tags: (tags||"").trim().split(/\s+/).filter(Boolean) };
+  }
+
+  // ---- RENDER ----
+  const grid = document.getElementById("grid");
+
+  function render(filter=""){
+    grid.innerHTML = "";
+    const f = filter.trim().toLowerCase();
+
+    const wantsTag = f.startsWith("#");
+    const tagNeedle = wantsTag ? f : null;
+
+    CATS.forEach(cat=>{
+      const rules = cat.rules.filter(r=>{
+        if(!f) return true;
+        const hay = (cat.title+" "+cat.desc+" "+r.name+" "+r.tags.join(" ")).toLowerCase();
+        if(wantsTag) return r.tags.some(t => t.toLowerCase() === tagNeedle);
+        return hay.includes(f);
+      });
+
+      if(rules.length === 0) return;
+
+      const details = document.createElement("details");
+      details.dataset.cat = cat.id;
+
+      const summary = document.createElement("summary");
+      summary.innerHTML = `
+        <div class="chev"></div>
+        <div class="cat">
+          <div class="cat-title">${escapeHtml(cat.title)}</div>
+          <div class="cat-desc">${escapeHtml(cat.desc)}</div>
+        </div>
+        <div class="count">${rules.length} rules</div>
+      `;
+      details.appendChild(summary);
+
+      const body = document.createElement("div");
+      body.className = "rules";
+
+      rules.forEach(r=>{
+        const div = document.createElement("div");
+        div.className = "rule";
+
+        const head = document.createElement("div");
+        head.className = "rule-head";
+
+        const left = document.createElement("div");
+        left.innerHTML = `<div class="rule-name">${escapeHtml(r.name)}</div>`;
+
+        const tags = document.createElement("div");
+        tags.className = "tags";
+        r.tags.forEach(t=>{
+          const s = document.createElement("span");
+          s.className = "tag";
+          s.textContent = t;
+          tags.appendChild(s);
+        });
+
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = "Copy";
+        btn.addEventListener("click", (e)=>{
+          e.preventDefault();
+          const text = stripHtml(r.logic).replace(/\n{3,}/g,"\n\n").trim();
+          navigator.clipboard.writeText(`${cat.title} — ${r.name}\n\n${text}`).then(()=>{
+            btn.textContent = "Copied";
+            setTimeout(()=>btn.textContent="Copy", 900);
+          });
+        });
+
+        head.appendChild(left);
+        head.appendChild(tags);
+        head.appendChild(btn);
+
+        const pre = document.createElement("p");
+        pre.className = "logic";
+        pre.innerHTML = r.logic;
+
+        div.appendChild(head);
+        div.appendChild(pre);
+        body.appendChild(div);
+      });
+
+      details.appendChild(body);
+      grid.appendChild(details);
+    });
+
+    // auto-open when searching
+    if(f){
+      [...grid.querySelectorAll("details")].forEach(d=>d.open = true);
+    }
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s=>({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[s]));
+  }
+  function stripHtml(html){
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    return div.textContent || div.innerText || "";
+  }
+
+  // ---- SEARCH ----
+  const q = document.getElementById("q");
+  q.addEventListener("input", ()=>render(q.value));
+
+  // ---- OPEN/CLOSE ----
+  document.getElementById("openAll").onclick = ()=> {
+    [...grid.querySelectorAll("details")].forEach(d=>d.open=true);
+  };
+  document.getElementById("closeAll").onclick = ()=> {
+    [...grid.querySelectorAll("details")].forEach(d=>d.open=false);
+  };
+  document.getElementById("clear").onclick = ()=> {
+    q.value=""; q.focus(); render("");
+  };
+
+  // initial render
+  render("");
+</script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The Daily Profiler — IF/THEN Statement Library</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#0f1620;
+      --panel2:#0c121a;
+      --text:#d6e2f0;
+      --muted:#8ea3b8;
+      --border:rgba(255,255,255,.08);
+      --shadow:0 12px 40px rgba(0,0,0,.55);
+      --accent:#7c5cff;
+      --accent2:#22d3ee;
+      --good:#22c55e;
+      --bad:#ef4444;
+      --warn:#f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color-scheme: dark;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 700px at 12% -10%, rgba(124,92,255,.28), transparent 60%),
+        radial-gradient(1000px 700px at 100% 0%, rgba(34,211,238,.18), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .wrap{max-width:1200px;margin:0 auto;padding:40px 20px;flex:1}
+    
+    /* Animated Header */
+    .hero{
+      text-align:center;
+      margin-bottom:60px;
+      animation: fadeInDown 0.8s ease-out;
+    }
+    
+    @keyframes fadeInDown {
+      from {
+        opacity:0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity:1;
+        transform: translateY(0);
+      }
+    }
+    
+    .logo{
+      display:inline-block;
+      position:relative;
+      margin-bottom:20px;
+    }
+    
+    .logo-text{
+      font-size:48px;
+      font-weight:900;
+      letter-spacing:-1px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3s ease-in-out infinite;
+      position:relative;
+    }
+    
+    @keyframes shimmer {
+      0%, 100% {
+        filter: brightness(1);
+      }
+      50% {
+        filter: brightness(1.3);
+      }
+    }
+    
+    .logo-text::after{
+      content:'';
+      position:absolute;
+      bottom:-8px;
+      left:50%;
+      transform:translateX(-50%);
+      width:80px;
+      height:3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      border-radius:2px;
+    }
+    
+    .tagline{
+      font-size:18px;
+      color:var(--muted);
+      margin-top:16px;
+      font-weight:400;
+      letter-spacing:0.3px;
+    }
+    
+    .subtitle{
+      font-size:14px;
+      color:var(--muted);
+      margin-top:8px;
+      font-family:var(--mono);
+      opacity:0.7;
+    }
+
+    /* Cards Grid */
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap:24px;
+      margin-top:40px;
+      animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity:0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity:1;
+        transform: translateY(0);
+      }
+    }
+    
+    .card{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:32px 28px;
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor:pointer;
+      text-decoration:none;
+      color:inherit;
+      display:block;
+    }
+    
+    .card::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity:0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .card:hover{
+      transform: translateY(-6px);
+      border-color:rgba(124,92,255,.4);
+      box-shadow: 0 20px 60px rgba(124,92,255,.25);
+    }
+    
+    .card:hover::before{
+      opacity:1;
+    }
+    
+    .card-icon{
+      width:52px;
+      height:52px;
+      border-radius:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:26px;
+      margin-bottom:20px;
+      background: rgba(124,92,255,.12);
+      border:1px solid rgba(124,92,255,.3);
+    }
+    
+    .card:nth-child(2) .card-icon{
+      background: rgba(34,211,238,.12);
+      border-color:rgba(34,211,238,.3);
+    }
+    
+    .card:nth-child(3) .card-icon{
+      background: rgba(34,197,94,.12);
+      border-color:rgba(34,197,94,.3);
+    }
+    
+    .card-title{
+      font-size:22px;
+      font-weight:700;
+      margin:0 0 10px;
+      letter-spacing:-0.3px;
+    }
+    
+    .card-desc{
+      font-size:14px;
+      color:var(--muted);
+      line-height:1.6;
+      margin:0 0 20px;
+    }
+    
+    .card-meta{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:20px;
+      padding-top:20px;
+      border-top:1px solid var(--border);
+    }
+    
+    .badge{
+      font-family:var(--mono);
+      font-size:11px;
+      padding:5px 10px;
+      border-radius:6px;
+      background:rgba(255,255,255,.04);
+      color:var(--muted);
+      border:1px solid var(--border);
+    }
+    
+    .arrow{
+      position:absolute;
+      bottom:28px;
+      right:28px;
+      font-size:22px;
+      color:var(--accent);
+      opacity:0;
+      transform:translateX(-10px);
+      transition: all 0.3s ease;
+    }
+    
+    .card:hover .arrow{
+      opacity:1;
+      transform:translateX(0);
+    }
+
+    /* Footer */
+    footer{
+      text-align:center;
+      padding:40px 20px 30px;
+      border-top:1px solid var(--border);
+      margin-top:80px;
+      color:var(--muted);
+      font-size:13px;
+    }
+    
+    footer a{
+      color:var(--accent);
+      text-decoration:none;
+      transition: color 0.2s ease;
+    }
+    
+    footer a:hover{
+      color:var(--accent2);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .logo-text{font-size:36px}
+      .tagline{font-size:16px}
+      .cards{grid-template-columns:1fr;gap:16px}
+      .card{padding:24px 20px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="logo">
+        <div class="logo-text">The Daily Profiler</div>
+      </div>
+      <div class="tagline">Systematic IF/THEN Statement Library</div>
+      <div class="subtitle">Institutional-Grade Trading Logic • Statistical Methodology</div>
+    </div>
+
+    <div class="cards">
+      <a href="Main_Class_IF_then_staements_October_Bootcam_Daily_Profiler___.html" class="card">
+        <div class="card-icon">📊</div>
+        <h2 class="card-title">Main Class IF/THEN</h2>
+        <p class="card-desc">
+          Core systematic trading logic from the October Daily Profiler Bootcamp. 
+          Fundamental IF/THEN statements that form the foundation of institutional trading methodology.
+        </p>
+        <div class="card-meta">
+          <span class="badge">BOOTCAMP</span>
+          <span class="badge">CORE LOGIC</span>
+          <span class="badge">OCTOBER</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <a href="Wargame_-_if_then_statements.html" class="card">
+        <div class="card-icon">⚔️</div>
+        <h2 class="card-title">Wargame IF/THEN</h2>
+        <p class="card-desc">
+          Advanced scenario-based trading logic designed for high-pressure market conditions. 
+          Combat-tested IF/THEN statements for navigating volatile trading environments.
+        </p>
+        <div class="card-meta">
+          <span class="badge">ADVANCED</span>
+          <span class="badge">SCENARIOS</span>
+          <span class="badge">VOLATILITY</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <a href="Reengineering_-_IF_THEN_Statements.html" class="card">
+        <div class="card-icon">🔧</div>
+        <h2 class="card-title">Reengineering IF/THEN</h2>
+        <p class="card-desc">
+          Optimized and refactored trading logic for maximum efficiency. 
+          Enhanced IF/THEN statements incorporating latest systematic improvements and backtesting insights.
+        </p>
+        <div class="card-meta">
+          <span class="badge">OPTIMIZED</span>
+          <span class="badge">REFACTORED</span>
+          <span class="badge">ENHANCED</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+
+  <footer>
+    <div>Built for Systematic Excellence • <a href="https://github.com/birdy-luis" target="_blank">@CrypticFly</a></div>
+    <div style="margin-top:8px;opacity:0.6">The Daily Profiler • Quantitative Trading Systems</div>
+  </footer>
+
+  <script>
+    // Add smooth scroll behavior
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if(target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Add subtle parallax effect to hero
+    window.addEventListener('scroll', () => {
+      const hero = document.querySelector('.hero');
+      const scrolled = window.pageYOffset;
+      hero.style.transform = `translateY(${scrolled * 0.3}px)`;
+      hero.style.opacity = 1 - (scrolled / 500);
+    });
+  </script>
+</body>
+</html>
