@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8:30 Wargaming Checklist</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap');
+
+  :root {
+    --bg:      #0e0f10;
+    --surface: #161819;
+    --card:    #1c1e20;
+    --border:  #2e3238;
+    --border2: #3d4350;
+    --text:    #e8ecf2;
+    --muted:   #8c95a6;
+    --dim:     #555d6b;
+    --s1: #00d4ff;  --s1d: rgba(0,212,255,0.07);  --s1b: rgba(0,212,255,0.20);
+    --s2: #00e87b;  --s2d: rgba(0,232,123,0.07);  --s2b: rgba(0,232,123,0.20);
+    --s3: #ff7c3a;  --s3d: rgba(255,124,58,0.07); --s3b: rgba(255,124,58,0.20);
+    --s4: #c47aff;  --s4d: rgba(196,122,255,0.07);--s4b: rgba(196,122,255,0.20);
+    --gold: #f5c842; --gold-d: rgba(245,200,66,0.07); --gold-b: rgba(245,200,66,0.22);
+    --green-check: #00e87b;
+    --locked: #1a1c1f;
+    --locked-border: #222528;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14.5px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+  /* ── HEADER ── */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 28px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+    background: rgba(14,15,16,0.97);
+    position: sticky; top: 0; z-index: 200;
+    backdrop-filter: blur(10px);
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .header-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 800;
+    color: #fff; letter-spacing: -0.01em;
+  }
+  .header-sub { font-size: 11px; color: #7a8699; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 1px; }
+  .progress-bar-wrap {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .progress-bar {
+    width: 180px; height: 4px;
+    background: var(--dim); border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--s1), var(--green-check));
+    border-radius: 2px;
+    transition: width .4s ease;
+  }
+  .progress-label { font-size: 11px; color: #8c95a6; letter-spacing: 0.08em; white-space: nowrap; }
+  .reset-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em;
+    color: var(--muted); background: none;
+    border: 1px solid var(--border); border-radius: 3px;
+    padding: 4px 10px; cursor: pointer;
+    transition: all .15s;
+  }
+  .reset-btn:hover { color: var(--text); border-color: var(--border2); }
+
+  /* ── PAGE ── */
+  .page { max-width: 780px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  /* ── STEP WRAPPER ── */
+  .step-wrapper {
+    margin-bottom: 10px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: border-color .3s, opacity .3s;
+  }
+  .step-wrapper.locked {
+    opacity: 0.38;
+    pointer-events: none;
+    border-color: var(--locked-border);
+  }
+  .step-wrapper.active { border-color: var(--border2); opacity: 1; pointer-events: all; }
+  .step-wrapper.done   { border-color: rgba(0,232,123,0.25); opacity: 1; pointer-events: all; }
+
+  /* ── STEP HEADER ── */
+  .step-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface);
+    cursor: pointer;
+    user-select: none;
+    transition: background .15s;
+  }
+  .step-head:hover { background: var(--card); }
+  .step-icon {
+    width: 32px; height: 32px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800;
+    flex-shrink: 0; transition: all .3s;
+  }
+  .si1 { background: var(--s1d); color: var(--s1); border: 1px solid var(--s1b); }
+  .si2 { background: var(--s2d); color: var(--s2); border: 1px solid var(--s2b); }
+  .si3 { background: var(--s3d); color: var(--s3); border: 1px solid var(--s3b); }
+  .si4 { background: var(--s4d); color: var(--s4); border: 1px solid var(--s4b); }
+  .si-done { background: rgba(0,232,123,0.12); color: var(--green-check); border: 1px solid rgba(0,232,123,0.3); }
+  .si-locked { background: var(--locked); color: var(--dim); border: 1px solid var(--locked-border); }
+
+  .step-head-text { flex: 1; }
+  .step-head-text h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700; color: #fff;
+    margin-bottom: 2px; line-height: 1.1;
+  }
+  .step-wrapper.locked .step-head-text h3 { color: var(--muted); }
+  .step-head-text .shsub {
+    font-size: 11px; color: #7a8699; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .step-status {
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 12px; flex-shrink: 0;
+  }
+  .ss-locked  { background: var(--locked); color: var(--dim); border: 1px solid var(--locked-border); }
+  .ss-active  { background: var(--gold-d); color: var(--gold); border: 1px solid var(--gold-b); }
+  .ss-done    { background: rgba(0,232,123,0.08); color: var(--green-check); border: 1px solid rgba(0,232,123,0.2); }
+  .chevron { font-size: 11px; color: var(--muted); transition: transform .25s; flex-shrink: 0; }
+  .step-wrapper.open .chevron { transform: rotate(180deg); }
+
+  /* ── STEP BODY ── */
+  .step-body {
+    display: none;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 0;
+  }
+  .step-wrapper.open .step-body { display: block; }
+
+  /* ── CHECKLIST ITEMS ── */
+  .check-group { padding: 16px 18px 0; }
+  .check-group:last-of-type { padding-bottom: 16px; }
+
+  .group-label {
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
+    color: #7a8699; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .group-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 12px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    margin-bottom: 4px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+    position: relative;
+  }
+  .check-item:hover { background: rgba(255,255,255,0.02); border-color: var(--border); }
+  .check-item.checked { background: rgba(0,232,123,0.04); border-color: rgba(0,232,123,0.12); }
+  .check-item.required:not(.checked) { border-color: rgba(245,200,66,0.12); }
+
+  /* checkbox */
+  .cb {
+    width: 18px; height: 18px; border-radius: 4px;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; background: var(--surface);
+  }
+  .check-item:hover .cb { border-color: var(--muted); }
+  .check-item.checked .cb {
+    background: var(--green-check); border-color: var(--green-check);
+  }
+  .cb-tick { display: none; color: #000; font-size: 10px; font-weight: 700; }
+  .check-item.checked .cb-tick { display: block; }
+
+  /* required star */
+  .req-star {
+    position: absolute; top: 8px; right: 10px;
+    font-size: 9px; color: var(--gold); opacity: 0.7;
+  }
+  .check-item.checked .req-star { opacity: 0; }
+
+  .check-content { flex: 1; }
+  .check-main {
+    font-size: 14px; color: #dce2ec; line-height: 1.6;
+    transition: color .2s;
+  }
+  .check-item.checked .check-main { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--dim); }
+  .check-main strong { color: #f0f4ff; font-weight: 600; }
+  .check-item.checked .check-main strong { color: var(--muted); }
+
+  /* expandable "why" hint */
+  .check-hint {
+    display: none;
+    margin-top: 8px;
+    font-size: 13px; color: #9eaabf;
+    line-height: 1.65; font-style: italic;
+    border-left: 2px solid var(--border2);
+    padding-left: 10px;
+  }
+  .check-hint.open { display: block; }
+  .hint-toggle {
+    display: inline-block; margin-top: 5px;
+    font-size: 11px; color: #6b7a8f; letter-spacing: 0.06em;
+    cursor: pointer; transition: color .15s;
+    text-decoration: none;
+    background: none; border: none; font-family: inherit;
+    padding: 0;
+  }
+  .hint-toggle:hover { color: #a0aab8; }
+
+  /* ── IF/THEN GATE ── */
+  .gate {
+    margin: 0 18px 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .gate-header {
+    background: var(--surface);
+    padding: 10px 14px;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: #8c95a6; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .gate-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--dim); transition: background .3s;
+  }
+  .gate.gate-pass .gate-dot { background: var(--green-check); }
+  .gate.gate-fail .gate-dot { background: var(--gold); }
+
+  .gate-conditions { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .gate-row {
+    display: grid; grid-template-columns: 52px 1fr;
+    gap: 10px; align-items: baseline;
+    font-size: 13.5px; line-height: 1.6;
+  }
+  .gate-if   { color: var(--s1);   font-weight: 600; letter-spacing: 0.04em; }
+  .gate-then { color: var(--gold); font-weight: 600; letter-spacing: 0.04em; }
+  .gate-else { color: var(--s3);   font-weight: 600; letter-spacing: 0.04em; }
+  .gate-val  { color: #c0c8d8; }
+  .gate-val strong { color: #edf0f7; font-weight: 600; }
+
+  .gate-result {
+    margin: 8px 14px 12px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .gate-result.pending { background: var(--locked); color: var(--dim); border: 1px solid var(--locked-border); }
+  .gate-result.pass    { background: rgba(0,232,123,0.07); color: var(--green-check); border: 1px solid rgba(0,232,123,0.18); }
+  .gate-result.fail    { background: var(--gold-d); color: var(--gold); border: 1px solid var(--gold-b); }
+  .gate-result .gr-icon { font-size: 13px; }
+
+  /* ── COMPLETE STEP BUTTON ── */
+  .complete-btn {
+    margin: 0 18px 18px;
+    width: calc(100% - 36px);
+    padding: 11px;
+    border-radius: 5px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; transition: all .2s;
+    border: 1px solid;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .complete-btn:disabled {
+    background: var(--locked); color: var(--dim);
+    border-color: var(--locked-border); cursor: not-allowed;
+  }
+  .complete-btn.ready {
+    background: rgba(0,232,123,0.1); color: var(--green-check);
+    border-color: rgba(0,232,123,0.3);
+  }
+  .complete-btn.ready:hover {
+    background: rgba(0,232,123,0.18); border-color: rgba(0,232,123,0.5);
+  }
+  .complete-btn.step-done {
+    background: rgba(0,232,123,0.05); color: var(--muted);
+    border-color: rgba(0,232,123,0.12); cursor: default;
+  }
+  .btn-reqs { font-size: 11px; color: #7a8699; margin-top: 3px; text-align: center; font-weight: 400; letter-spacing: 0.04em; }
+
+  /* ── STEP DIVIDER ── */
+  .step-sep {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 0; color: var(--dim);
+    font-size: 11px; letter-spacing: 0.06em;
+  }
+  .step-sep::before, .step-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── COMPLETE BANNER ── */
+  .complete-banner {
+    display: none;
+    margin-top: 24px;
+    background: rgba(0,232,123,0.06);
+    border: 1px solid rgba(0,232,123,0.22);
+    border-radius: 8px;
+    padding: 24px 28px;
+    text-align: center;
+  }
+  .complete-banner.show { display: block; animation: fadeUp .4s ease; }
+  .cb-icon { font-size: 28px; margin-bottom: 10px; }
+  .cb-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--green-check); margin-bottom: 8px; }
+  .cb-sub { font-size: 13px; color: #8c95a6; line-height: 1.7; max-width: 460px; margin: 0 auto; }
+  .cb-quote {
+    margin-top: 16px; font-style: italic; font-size: 12.5px; color: #7a8699;
+    border-top: 1px solid var(--border); padding-top: 14px; line-height: 1.7;
+  }
+
+  /* ── ANIM ── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes checkPop { 0%{transform:scale(1)} 50%{transform:scale(1.18)} 100%{transform:scale(1)} }
+  .check-item.checked .cb { animation: checkPop .2s ease; }
+
+  @keyframes unlock { from { opacity:0.38; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+  .step-wrapper.just-unlocked { animation: unlock .35s ease; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div>
+      <div class="header-title">8:30 Wargaming Checklist</div>
+      <div class="header-sub">4 Steps · Sequential · Locked Until Completed</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 4 steps</div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">↺ Reset</button>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ═══════════════════════════════════════
+     STEP 1 - VARIABLES & OUs
+═══════════════════════════════════════ -->
+<div class="step-wrapper active open" id="step1" data-step="1" data-required="3">
+
+  <div class="step-head" onclick="toggleStep(1)">
+    <div class="step-icon si1" id="icon1">1</div>
+    <div class="step-head-text">
+      <h3>Variables &amp; OUs</h3>
+      <div class="shsub">What did Asia &amp; London do overnight?</div>
+    </div>
+    <span class="step-status ss-active" id="status1">In Progress</span>
+    <span class="chevron">▾</span>
+  </div>
+
+  <div class="step-body">
+
+    <div class="check-group">
+      <div class="group-label">Identify each session's variable state</div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="1">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Identify <strong>Asia's variable state</strong> - Long True, Long False, Short True, or Short False</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">Asia is the first session of the day. Its variable state sets the initial directional bias. "True" = the session committed hard to that direction. "False" = a fakeout move - still has directional lean but with more noise.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="1">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Identify <strong>London's variable state</strong> - Long True, Long False, Short True, or Short False</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">London is the second major session. Its state combined with Asia's state tells you whether the overnight was trending (same direction) or contradicting (opposite direction). This filters everything in Steps 2–4.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="1">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Classify the overnight: <strong>Trending</strong> (both sessions same direction) or <strong>Contradicting</strong> (opposite directions)?</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">Trending overnight = expect one extreme of the day to lock in early, then a firecracker reversal before any continuation. Contradicting overnight = harder to read, look for which session was "True" - that's the stronger side.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+    </div>
+
+    <div class="check-group">
+      <div class="group-label">Confirm NY1 context (at 8:30)</div>
+
+      <div class="check-item" onclick="toggleCheck(this)" data-step="1">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Switch data set to <strong>New York 1</strong> - confirm NY1's early variable state (Short True / Short False / Long True / Long False)</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">NY1 is your session. Running the same four steps in NY1 means using Asia + London as the prior two sessions. NY1's early variable confirms whether the overnight theme is carrying into your session or fading.</div>
+        </div>
+      </div>
+
+      <div class="check-item" onclick="toggleCheck(this)" data-step="1">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Note whether <strong>True or False</strong> is the higher-probability NY1 scenario to plan around</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">"False" scenarios (Short False, Long False) are typically the higher-probability reversal setups. "True" scenarios are the trend continuations. You always plan the False path first - then switch to True if the reversal doesn't materialize by drop-off time.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- IF/THEN GATE -->
+    <div class="gate" id="gate1">
+      <div class="gate-header"><div class="gate-dot"></div> Step 1 Gate - Before You Advance</div>
+      <div class="gate-conditions">
+        <div class="gate-row"><span class="gate-if">IF</span><span class="gate-val">Asia + London are the <strong>same direction</strong></span></div>
+        <div class="gate-row"><span class="gate-then">THEN</span><span class="gate-val">Trending overnight → expect early extreme lock-in → carry that directional filter into Step 2</span></div>
+        <div class="gate-row"><span class="gate-else">IF</span><span class="gate-val">Asia + London are <strong>opposite directions</strong></span></div>
+        <div class="gate-row"><span class="gate-then">THEN</span><span class="gate-val">Contradicting overnight → identify which session was "True" → that side is dominant → carry into Step 2 with caution</span></div>
+        <div class="gate-row"><span class="gate-else">STOP</span><span class="gate-val">If you cannot clearly classify Asia's AND London's variable state - <strong>do not proceed.</strong> Recheck the data.</span></div>
+      </div>
+      <div class="gate-result pending" id="gateResult1">
+        <span class="gr-icon">○</span> Complete all ★ required items to unlock Step 2
+      </div>
+    </div>
+
+    <div id="btnWrap1">
+      <button class="complete-btn" id="completeBtn1" disabled onclick="completeStep(1)">
+        ↓ Lock Step 1 &amp; Unlock Step 2
+      </button>
+      <div class="btn-reqs" id="btnReqs1">Complete all ★ required items first</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="step-sep">↓</div>
+
+<!-- ═══════════════════════════════════════
+     STEP 2 - HIGH DAY / LOW DAY
+═══════════════════════════════════════ -->
+<div class="step-wrapper locked" id="step2" data-step="2" data-required="3">
+
+  <div class="step-head" onclick="toggleStep(2)">
+    <div class="step-icon si-locked" id="icon2">2</div>
+    <div class="step-head-text">
+      <h3>High Day / Low Day</h3>
+      <div class="shsub">When does the day's extreme form?</div>
+    </div>
+    <span class="step-status ss-locked" id="status2">Locked</span>
+    <span class="chevron">▾</span>
+  </div>
+
+  <div class="step-body">
+
+    <div class="check-group">
+      <div class="group-label">Pull the histogram - filtered by Step 1 result</div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="2">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Open High Day / Low Day histogram <strong>filtered by your Step 1 overnight variable combo</strong> (e.g. Short True + Short True)</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">The histogram only means something when filtered. Unfiltered 20-year data is noise - it mixes all overnight setups together. You need the timing distribution specific to YOUR overnight combination.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="2">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Identify the <strong>primary mode</strong> (tallest bar / thickest cluster) - that is your highest-probability timing window for the day's extreme</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">"The data's got to be thick for me to give a crap about it." The mode is the most common time the extreme formed in this exact overnight setup. A thin scattered bar at some weird time is anomaly data - ignore it. Only trade the thick clusters.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="2">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Identify the <strong>drop-off time</strong> - the point where the histogram cliff-drops. After this time, if the extreme hasn't formed, stop targeting it.</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">On Sept 2nd the drop-off was 10:30 AM. After 10:30 he said "if we haven't hit it, we're more than likely not going to hit it - I'm not going to target it." This is your hard cut-off. No chasing after it.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+    </div>
+
+    <div class="check-group">
+      <div class="group-label">Read the probability &amp; timing windows</div>
+
+      <div class="check-item" onclick="toggleCheck(this)" data-step="2">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Check <strong>Asia OU probability</strong> of being broken - note the % and the timing mode window</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">Asia OU probability tells you how likely the Asia session's opening range gets taken out. A 68–78%+ probability means it's a high-value level to watch. Know the time window when it typically gets hit - don't just know the level, know the clock.</div>
+        </div>
+      </div>
+
+      <div class="check-item" onclick="toggleCheck(this)" data-step="2">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Check <strong>London OU probability</strong> of being broken - note the % and both mode windows (left of median + right of median)</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">London OU often has two mode clusters - one in the London session and one in NY. The left-of-median mode is the earlier hit, the right-of-median is later. Know which one dominates (larger cluster = more probability weight).</div>
+        </div>
+      </div>
+
+      <div class="check-item" onclick="toggleCheck(this)" data-step="2">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Note whether the <strong>high of day or low of day is already locked in</strong> from the overnight (cross-reference with Step 3 overspend data)</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">If the 10-day median range has already been overspent overnight AND the timing mode window has passed → the extreme is likely already in. You're not looking for a new extreme - you're trading the reversal back.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- IF/THEN GATE -->
+    <div class="gate" id="gate2">
+      <div class="gate-header"><div class="gate-dot"></div> Step 2 Gate - Before You Advance</div>
+      <div class="gate-conditions">
+        <div class="gate-row"><span class="gate-if">IF</span><span class="gate-val">Histogram has a <strong>thick, dominant cluster</strong> (mode) in a clear time window</span></div>
+        <div class="gate-row"><span class="gate-then">THEN</span><span class="gate-val">That is your timing window → carry it into Step 3 and Step 4 as the clock you're watching</span></div>
+        <div class="gate-row"><span class="gate-else">IF</span><span class="gate-val">Data is <strong>scattered, no dominant cluster</strong> - thin bars spread across many time windows</span></div>
+        <div class="gate-row"><span class="gate-then">THEN</span><span class="gate-val">No timing edge → reduce size, trade more cautiously → still proceed but lower conviction</span></div>
+        <div class="gate-row"><span class="gate-else">IF</span><span class="gate-val">It is already <strong>past the drop-off time</strong> and the extreme hasn't formed</span></div>
+        <div class="gate-row"><span class="gate-then">THEN</span><span class="gate-val">Stop targeting that extreme → switch to the True path → do not chase</span></div>
+      </div>
+      <div class="gate-result pending" id="gateResult2">
+        <span class="gr-icon">○</span> Complete all ★ required items to unlock Step 3
+      </div>
+    </div>
+
+    <div id="btnWrap2">
+      <button class="complete-btn" id="completeBtn2" disabled onclick="completeStep(2)">
+        ↓ Lock Step 2 &amp; Unlock Step 3
+      </button>
+      <div class="btn-reqs" id="btnReqs2">Complete all ★ required items first</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="step-sep">↓</div>
+
+<!-- ═══════════════════════════════════════
+     STEP 3 - DISTROS
+═══════════════════════════════════════ -->
+<div class="step-wrapper locked" id="step3" data-step="3" data-required="4">
+
+  <div class="step-head" onclick="toggleStep(3)">
+    <div class="step-icon si-locked" id="icon3">3</div>
+    <div class="step-head-text">
+      <h3>Distros</h3>
+      <div class="shsub">Overspent or underspent? Cheap or trending?</div>
+    </div>
+    <span class="step-status ss-locked" id="status3">Locked</span>
+    <span class="chevron">▾</span>
+  </div>
+
+  <div class="step-body">
+
+    <div class="check-group">
+      <div class="group-label">Draw &amp; count - 10-day median overlap</div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="3">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Draw Distros for <strong>all four sessions</strong> on the chart - Asia, London, NY1, NY2 - lined up with quarters against the 10-day median range</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">Each session's distribution shows how far it historically moves. Drawing all four lets you see the full overnight picture. Lining up with the 10-day median shows you how much of the expected weekly range has already been consumed.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="3">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Count how many times the session Distros <strong>overlap the 10-day median range</strong> - write the number down</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">0–1 overlaps = trending potential. 2+ overlaps = cheap, mean-reverting market (lots of back-and-forth, higher highs/lower lows/higher lows/lower highs). On Sept 2nd the count was 2 → immediately classified as a cheap market before looking at anything else.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="3">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Classify the market regime: <strong>Cheap / Mean-Reverting</strong> (2+ overlaps) or <strong>Trending</strong> (0–1 overlaps)?</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">This changes everything about how you read the Pricing Cloud in Step 4. Cheap market → wide cloud, expect ranges and reversals. Trending market → narrow cloud, expect cleaner directional moves. You must know which regime you're in before drawing the cloud.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="3">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Check <strong>Asia's Distro</strong> - did it overspend (moved beyond its historical distribution) or underspend?</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">Overspent = energy burned, expect snap-back toward the mean. Underspent = room remaining, the next session may inherit that energy. This directly affects whether the reversal in your session will be shallow or deep.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+    </div>
+
+    <div class="check-group">
+      <div class="group-label">Check session overspend/underspend</div>
+
+      <div class="check-item" onclick="toggleCheck(this)" data-step="3">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Check <strong>London's Distro</strong> - overspent or underspent? By how much (basis points)?</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">London overspending even slightly (25 basis points on Sept 2nd) is enough to shift the bias. A significantly overspent London means the bearish/bullish energy is exhausted and NY1 should see mean reversion - not continuation.</div>
+        </div>
+      </div>
+
+      <div class="check-item" onclick="toggleCheck(this)" data-step="3">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Compare total overnight range against <strong>10-day median range</strong> - are we over or under the median? By what %?</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">Sept 2nd: 10-day median = 285 pts, overnight put in 449 pts = 157% of the median already consumed. That level of overspend confirmed: ranging/reversal behavior expected for the rest of the day. The further over 100%, the stronger the snap-back expectation.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- IF/THEN GATE -->
+    <div class="gate" id="gate3">
+      <div class="gate-header"><div class="gate-dot"></div> Step 3 Gate - Before You Advance</div>
+      <div class="gate-conditions">
+        <div class="gate-row"><span class="gate-if">IF</span><span class="gate-val">Overlap count is <strong>2 or more</strong></span></div>
+        <div class="gate-row"><span class="gate-then">THEN</span><span class="gate-val">Cheap market → expect mean reversion → wide Pricing Cloud in Step 4 → look for reversal patterns, not trend entries</span></div>
+        <div class="gate-row"><span class="gate-else">IF</span><span class="gate-val">Sessions are <strong>overspent</strong> (beyond historical Distro)</span></div>
+        <div class="gate-row"><span class="gate-then">THEN</span><span class="gate-val">Energy burned → snap-back likely → confirms the False scenario from Step 2 → extreme may already be in</span></div>
+        <div class="gate-row"><span class="gate-else">IF</span><span class="gate-val">Sessions are <strong>underspent</strong></span></div>
+        <div class="gate-row"><span class="gate-then">THEN</span><span class="gate-val">Room remains → the move may not be done → True scenario from Step 2 gains probability weight</span></div>
+      </div>
+      <div class="gate-result pending" id="gateResult3">
+        <span class="gr-icon">○</span> Complete all ★ required items to unlock Step 4
+      </div>
+    </div>
+
+    <div id="btnWrap3">
+      <button class="complete-btn" id="completeBtn3" disabled onclick="completeStep(3)">
+        ↓ Lock Step 3 &amp; Unlock Step 4
+      </button>
+      <div class="btn-reqs" id="btnReqs3">Complete all ★ required items first</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="step-sep">↓</div>
+
+<!-- ═══════════════════════════════════════
+     STEP 4 - PRICING CLOUDS
+═══════════════════════════════════════ -->
+<div class="step-wrapper locked" id="step4" data-step="4" data-required="4">
+
+  <div class="step-head" onclick="toggleStep(4)">
+    <div class="step-icon si-locked" id="icon4">4</div>
+    <div class="step-head-text">
+      <h3>Pricing Clouds</h3>
+      <div class="shsub">Build the expected price model &amp; plan the trade</div>
+    </div>
+    <span class="step-status ss-locked" id="status4">Locked</span>
+    <span class="chevron">▾</span>
+  </div>
+
+  <div class="step-body">
+
+    <div class="check-group">
+      <div class="group-label">Read the cloud - shape &amp; scenario</div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="4">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Identify your <strong>primary scenario</strong> - False path (reversal / higher probability) or True path (trend continuation)?</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">Always plan the False scenario first - it's statistically the higher-probability outcome. Short False = down first then up. Long False = up first then down. The True path is the backup. You only switch to True if the Four-Step Reversal does NOT appear by the drop-off time from Step 2.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="4">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Read the <strong>green pill / red pill distance</strong> - wide apart (ranging) or close together (trending)?</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">Wide pills = high variance in the distribution = lots of wiggles = expect ranges and back-and-forth. Narrow pills = low variance = cleaner directional move. This MUST match your Step 3 regime classification - if they conflict, recheck your data.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="4">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Identify the <strong>primary target zone</strong> - where does the cloud point price to? (P12 mid, overnight OU level, settlement, etc.)</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">On Sept 2nd: P12 mid at 85% probability, mode and median sitting right at 9:30–9:45. That's "a very fun place to go." Your target must have a probability and a time window attached to it - not just a price level.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+      <div class="check-item required" onclick="toggleCheck(this)" data-step="4">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Confirm the <strong>cloud scenario aligns</strong> with Step 1 (variable direction), Step 2 (timing window), and Step 3 (regime) - all three pointing the same way?</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">"If candle science says reversal here, if daily profile says reversal here, if your breaker happens on the five-minute or you get that Four-Step Reversal at 9:30 - you're going to smack this with everything you've got." Independent variables all agreeing = edge. One conflicting = lower size or wait.</div>
+        </div>
+        <span class="req-star">★</span>
+      </div>
+
+    </div>
+
+    <div class="check-group">
+      <div class="group-label">Build the trade plan</div>
+
+      <div class="check-item" onclick="toggleCheck(this)" data-step="4">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Set your <strong>entry trigger</strong> - waiting for the Four-Step Reversal pattern inside the Step 2 timing window inside the cloud zone</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">Price reaching the cloud zone is NOT an entry. The Four-Step Reversal is the confirmation that the reversal is actually happening - not just a test of the level. Without it, you're gambling on location. With it, you're trading a confirmed sequence.</div>
+        </div>
+      </div>
+
+      <div class="check-item" onclick="toggleCheck(this)" data-step="4">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Define your <strong>execution plan</strong> - cover queen first, add to cover, runners to highest probable target</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">"Cover my queen on up, then add to cover. Add to cover and have runners going at least bare minimum to the highest probable target." Queen = your base position. Add to cover = scale in as price confirms. Runners = the portion held to the full target.</div>
+        </div>
+      </div>
+
+      <div class="check-item" onclick="toggleCheck(this)" data-step="4">
+        <div class="cb"><span class="cb-tick">✓</span></div>
+        <div class="check-content">
+          <div class="check-main">Define the <strong>True path fallback</strong> - what does price look like if the Four-Step Reversal does NOT appear by the drop-off time?</div>
+          <button class="hint-toggle" onclick="toggleHint(event, this)">+ why this matters</button>
+          <div class="check-hint">Know the True path BEFORE the session starts - not in the moment under pressure. On Sept 2nd: True path = Short True mode at 1.7, median at 2.2 - still near the Distro level. Having the fallback ready means you're never confused when the primary plan doesn't materialize.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- IF/THEN GATE -->
+    <div class="gate" id="gate4">
+      <div class="gate-header"><div class="gate-dot"></div> Step 4 Gate - Final Convergence Check</div>
+      <div class="gate-conditions">
+        <div class="gate-row"><span class="gate-if">IF</span><span class="gate-val">Steps 1 + 2 + 3 + Cloud <strong>all point the same direction</strong></span></div>
+        <div class="gate-row"><span class="gate-then">THEN</span><span class="gate-val">Maximum conviction → smack it with everything you've got at the Four-Step Reversal trigger</span></div>
+        <div class="gate-row"><span class="gate-else">IF</span><span class="gate-val"><strong>One step conflicts</strong> with the others</span></div>
+        <div class="gate-row"><span class="gate-then">THEN</span><span class="gate-val">Reduce size → still take the trade but don't go full conviction → let the Four-Step Reversal do the heavy filtering</span></div>
+        <div class="gate-row"><span class="gate-else">IF</span><span class="gate-val"><strong>Two or more steps conflict</strong></span></div>
+        <div class="gate-row"><span class="gate-then">THEN</span><span class="gate-val">No trade → stand aside → the setup doesn't have enough independent confirmation stacked behind it</span></div>
+      </div>
+      <div class="gate-result pending" id="gateResult4">
+        <span class="gr-icon">○</span> Complete all ★ required items to complete wargaming
+      </div>
+    </div>
+
+    <div id="btnWrap4">
+      <button class="complete-btn" id="completeBtn4" disabled onclick="completeStep(4)">
+        ✓ Complete Wargaming - Execute Plan
+      </button>
+      <div class="btn-reqs" id="btnReqs4">Complete all ★ required items first</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- COMPLETE BANNER -->
+<div class="complete-banner" id="completeBanner">
+  <div class="cb-icon">✓</div>
+  <div class="cb-title">Wargaming Complete</div>
+  <div class="cb-sub">All four steps done. Variables classified. Timing locked. Regime confirmed. Cloud drawn. Trade plan built. Now wait for the Four-Step Reversal inside your timing window - then execute.</div>
+  <div class="cb-quote">"If candle science says reversal here, if daily profile says reversal here, if your breaker happens on the five-minute or you get that Four-Step Reversal at 9:30 - you're going to smack this with everything you've got."</div>
+</div>
+
+</div><!-- /page -->
+
+<script>
+  // Track state
+  const state = {
+    steps: { 1: false, 2: false, 3: false, 4: false },
+    checks: {}
+  };
+
+  // Get required count per step
+  function getRequired(stepNum) {
+    const wrapper = document.getElementById('step' + stepNum);
+    return parseInt(wrapper.dataset.required);
+  }
+
+  // Count checked required items in a step
+  function countCheckedRequired(stepNum) {
+    const items = document.querySelectorAll(`#step${stepNum} .check-item.required.checked`);
+    return items.length;
+  }
+
+  // Toggle a check item
+  function toggleCheck(el) {
+    if (el.closest('.step-wrapper').classList.contains('locked')) return;
+    const stepNum = parseInt(el.dataset.step);
+    if (state.steps[stepNum]) return; // step already done
+
+    el.classList.toggle('checked');
+    evaluateStep(stepNum);
+  }
+
+  // Toggle hint
+  function toggleHint(e, btn) {
+    e.stopPropagation();
+    const hint = btn.nextElementSibling;
+    const isOpen = hint.classList.contains('open');
+    hint.classList.toggle('open', !isOpen);
+    btn.textContent = isOpen ? '+ why this matters' : '− hide';
+  }
+
+  // Toggle step open/close
+  function toggleStep(stepNum) {
+    const wrapper = document.getElementById('step' + stepNum);
+    if (wrapper.classList.contains('locked')) return;
+    wrapper.classList.toggle('open');
+  }
+
+  // Evaluate step - enable/disable complete button
+  function evaluateStep(stepNum) {
+    const checked = countCheckedRequired(stepNum);
+    const required = getRequired(stepNum);
+    const btn = document.getElementById('completeBtn' + stepNum);
+    const reqs = document.getElementById('btnReqs' + stepNum);
+    const gate = document.getElementById('gateResult' + stepNum);
+
+    if (checked >= required) {
+      btn.disabled = false;
+      btn.classList.add('ready');
+      reqs.style.display = 'none';
+      gate.className = 'gate-result pass';
+      gate.innerHTML = '<span class="gr-icon">✓</span> All required checks done - ready to advance';
+      document.getElementById('gate' + stepNum).classList.add('gate-pass');
+    } else {
+      btn.disabled = true;
+      btn.classList.remove('ready');
+      reqs.style.display = 'block';
+      reqs.textContent = `${checked} / ${required} required items checked`;
+      gate.className = 'gate-result pending';
+      gate.innerHTML = `<span class="gr-icon">○</span> ${checked} / ${required} required items - complete all ★ to advance`;
+      document.getElementById('gate' + stepNum).classList.remove('gate-pass');
+    }
+  }
+
+  // Complete a step - unlock next
+  function completeStep(stepNum) {
+    if (countCheckedRequired(stepNum) < getRequired(stepNum)) return;
+
+    state.steps[stepNum] = true;
+
+    const wrapper = document.getElementById('step' + stepNum);
+    const icon = document.getElementById('icon' + stepNum);
+    const status = document.getElementById('status' + stepNum);
+    const btn = document.getElementById('completeBtn' + stepNum);
+
+    // Mark as done
+    wrapper.classList.remove('active', 'open');
+    wrapper.classList.add('done');
+    icon.className = 'step-icon si-done';
+    icon.textContent = '✓';
+    status.className = 'step-status ss-done';
+    status.textContent = 'Done';
+    btn.className = 'complete-btn step-done';
+    btn.disabled = true;
+    btn.innerHTML = '✓ Step ' + stepNum + ' Complete';
+    document.getElementById('btnReqs' + stepNum).style.display = 'none';
+
+    // Gate result final
+    const gate = document.getElementById('gateResult' + stepNum);
+    gate.className = 'gate-result pass';
+    gate.innerHTML = '<span class="gr-icon">✓</span> Step locked and complete';
+
+    // Unlock next step
+    if (stepNum < 4) {
+      const next = document.getElementById('step' + (stepNum + 1));
+      const nextIcon = document.getElementById('icon' + (stepNum + 1));
+      const nextStatus = document.getElementById('status' + (stepNum + 1));
+
+      next.classList.remove('locked');
+      next.classList.add('active', 'open', 'just-unlocked');
+      nextIcon.className = 'step-icon si' + (stepNum + 1);
+      nextIcon.textContent = (stepNum + 1);
+      nextStatus.className = 'step-status ss-active';
+      nextStatus.textContent = 'In Progress';
+
+      setTimeout(() => next.classList.remove('just-unlocked'), 400);
+      setTimeout(() => next.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    updateProgress();
+
+    // All done
+    if (stepNum === 4) {
+      setTimeout(() => {
+        document.getElementById('completeBanner').classList.add('show');
+        document.getElementById('completeBanner').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 300);
+    }
+  }
+
+  // Update progress bar
+  function updateProgress() {
+    const done = Object.values(state.steps).filter(Boolean).length;
+    const pct = (done / 4) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = done + ' / 4 steps';
+  }
+
+  // Reset everything
+  function resetAll() {
+    // Uncheck all items
+    document.querySelectorAll('.check-item.checked').forEach(el => el.classList.remove('checked'));
+
+    // Close all hints
+    document.querySelectorAll('.check-hint.open').forEach(el => {
+      el.classList.remove('open');
+      el.previousElementSibling.textContent = '+ why this matters';
+    });
+
+    // Reset state
+    for (let i = 1; i <= 4; i++) {
+      state.steps[i] = false;
+
+      const wrapper = document.getElementById('step' + i);
+      const icon = document.getElementById('icon' + i);
+      const status = document.getElementById('status' + i);
+      const btn = document.getElementById('completeBtn' + i);
+      const reqs = document.getElementById('btnReqs' + i);
+      const gate = document.getElementById('gateResult' + i);
+
+      if (i === 1) {
+        wrapper.className = 'step-wrapper active open';
+        icon.className = 'step-icon si1';
+        icon.textContent = '1';
+        status.className = 'step-status ss-active';
+        status.textContent = 'In Progress';
+      } else {
+        wrapper.className = 'step-wrapper locked';
+        icon.className = 'step-icon si-locked';
+        icon.textContent = i;
+        status.className = 'step-status ss-locked';
+        status.textContent = 'Locked';
+      }
+
+      btn.className = 'complete-btn';
+      btn.disabled = true;
+      if (i < 4) btn.innerHTML = `↓ Lock Step ${i} &amp; Unlock Step ${i+1}`;
+      else btn.innerHTML = '✓ Complete Wargaming - Execute Plan';
+
+      reqs.style.display = 'block';
+      reqs.textContent = 'Complete all ★ required items first';
+
+      gate.className = 'gate-result pending';
+      gate.innerHTML = `<span class="gr-icon">○</span> Complete all ★ required items to unlock Step ${i < 4 ? i+1 : 'complete'}`;
+
+      document.getElementById('gate' + i).classList.remove('gate-pass', 'gate-fail');
+    }
+
+    document.getElementById('completeBanner').classList.remove('show');
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>

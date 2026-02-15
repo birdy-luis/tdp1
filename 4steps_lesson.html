@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The 4 Steps — Daily Wargaming Framework</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap');
+
+  :root {
+    --bg:         #111213;
+    --surface:    #1a1b1d;
+    --card:       #1f2022;
+    --border:     #2c2e32;
+    --border2:    #363840;
+    --text:       #d6d8dc;
+    --muted:      #6b7280;
+    --dim:        #4b5260;
+    --cyan:       #00d4ff;
+    --cyan-dim:   rgba(0,212,255,0.10);
+    --green:      #00e87b;
+    --green-dim:  rgba(0,232,123,0.10);
+    --orange:     #ff7c3a;
+    --orange-dim: rgba(255,124,58,0.10);
+    --purple:     #c47aff;
+    --purple-dim: rgba(196,122,255,0.10);
+    --gold:       #f5c842;
+    --gold-dim:   rgba(245,200,66,0.10);
+    --red:        #ff4f6d;
+    --red-dim:    rgba(255,79,109,0.10);
+    --s1: #00d4ff;  --s1d: rgba(0,212,255,0.10);
+    --s2: #00e87b;  --s2d: rgba(0,232,123,0.10);
+    --s3: #ff7c3a;  --s3d: rgba(255,124,58,0.10);
+    --s4: #c47aff;  --s4d: rgba(196,122,255,0.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(17,18,19,0.93);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 28px; height: 52px; overflow-x: auto;
+  }
+  nav a {
+    color: var(--muted); text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 0.06em;
+    padding: 5px 12px; border-radius: 4px;
+    border: 1px solid transparent; white-space: nowrap;
+    transition: all .2s;
+  }
+  nav a:hover { color: var(--text); border-color: var(--border2); }
+  nav a.s1 { color: var(--s1); } nav a.s1:hover { background: var(--s1d); border-color: var(--s1); }
+  nav a.s2 { color: var(--s2); } nav a.s2:hover { background: var(--s2d); border-color: var(--s2); }
+  nav a.s3 { color: var(--s3); } nav a.s3:hover { background: var(--s3d); border-color: var(--s3); }
+  nav a.s4 { color: var(--s4); } nav a.s4:hover { background: var(--s4d); border-color: var(--s4); }
+  nav .div { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
+  nav .logo { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: var(--dim); letter-spacing: 0.1em; margin-right: 4px; white-space: nowrap; }
+
+  /* PAGE */
+  .page { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* HERO */
+  .hero { padding: 64px 0 48px; border-bottom: 1px solid var(--border); margin-bottom: 56px; }
+  .hero-kicker {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase;
+    margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+  }
+  .hero-kicker::before { content: ''; width: 28px; height: 1px; background: var(--muted); }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-size: clamp(32px,5vw,54px);
+    font-weight: 800; line-height: 1.1; letter-spacing: -0.02em;
+    color: #fff; margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--cyan); }
+  .hero-sub { font-size: 16px; color: var(--muted); max-width: 580px; line-height: 1.65; margin-bottom: 32px; }
+  .hero-quote {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 3px solid var(--gold); border-radius: 6px;
+    padding: 18px 22px; font-style: italic; color: #b8bac0;
+    font-size: 14px; line-height: 1.7; max-width: 680px;
+  }
+  .hero-quote cite { display: block; margin-top: 10px; font-style: normal; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase; }
+
+  /* SECTION LABELS */
+  .section-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
+  .section-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; line-height: 1.25; }
+  .section-desc { color: var(--muted); font-size: 14px; max-width: 620px; margin-bottom: 32px; line-height: 1.65; }
+
+  /* OVERVIEW PILLS */
+  #overview { margin-bottom: 72px; }
+  .steps-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; margin-bottom: 8px; }
+  @media(max-width:620px) { .steps-row { grid-template-columns: 1fr 1fr; } }
+  .step-pill { padding: 20px 18px; border-radius: 6px; position: relative; overflow: hidden; transition: transform .2s; cursor: default; }
+  .step-pill:hover { transform: translateY(-2px); }
+  .sp1 { background: var(--s1d); border: 1px solid rgba(0,212,255,0.22); }
+  .sp2 { background: var(--s2d); border: 1px solid rgba(0,232,123,0.22); }
+  .sp3 { background: var(--s3d); border: 1px solid rgba(255,124,58,0.22); }
+  .sp4 { background: var(--s4d); border: 1px solid rgba(196,122,255,0.22); }
+  .pill-num { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; margin-bottom: 8px; opacity: 0.65; }
+  .sp1 .pill-num { color: var(--s1); } .sp2 .pill-num { color: var(--s2); }
+  .sp3 .pill-num { color: var(--s3); } .sp4 .pill-num { color: var(--s4); }
+  .pill-name { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; line-height: 1.2; }
+  .pill-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.08em; }
+  .steps-connector { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 12px 0; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--dim); letter-spacing: 0.1em; flex-wrap: wrap; }
+  .arrow { color: var(--border2); font-size: 16px; }
+
+  /* LESSON FLOW BANNER */
+  .structure-banner { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px 28px; margin-bottom: 72px; }
+  .structure-banner h3 { font-size: 13px; font-weight: 700; color: var(--gold); font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; }
+  .teach-flow { display: flex; flex-direction: column; gap: 10px; }
+  .teach-row { display: grid; grid-template-columns: 168px 1fr; gap: 16px; align-items: start; padding: 12px 16px; background: rgba(255,255,255,0.02); border-radius: 5px; border: 1px solid var(--border); }
+  @media(max-width:560px) { .teach-row { grid-template-columns: 1fr; } }
+  .teach-phase { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; width: fit-content; }
+  .ph-quiz    { background: var(--gold-dim);   color: var(--gold);   border: 1px solid rgba(245,200,66,0.2);  }
+  .ph-why     { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(255,124,58,0.2);  }
+  .ph-live    { background: var(--green-dim);  color: var(--green);  border: 1px solid rgba(0,232,123,0.2);   }
+  .ph-drill   { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(196,122,255,0.2); }
+  .ph-reveal  { background: var(--cyan-dim);   color: var(--cyan);   border: 1px solid rgba(0,212,255,0.2);   }
+  .ph-connect { background: var(--red-dim);    color: var(--red);    border: 1px solid rgba(255,79,109,0.2);  }
+  .teach-content { font-size: 13.5px; color: #b0b5bf; line-height: 1.65; }
+
+  /* STEP SECTIONS */
+  .step-section { margin-bottom: 68px; }
+  .step-header { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .step-badge { flex-shrink: 0; width: 56px; height: 56px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-weight: 700; }
+  .sb1 { background: var(--s1d); border: 1px solid rgba(0,212,255,0.3);  color: var(--s1); }
+  .sb2 { background: var(--s2d); border: 1px solid rgba(0,232,123,0.3);  color: var(--s2); }
+  .sb3 { background: var(--s3d); border: 1px solid rgba(255,124,58,0.3); color: var(--s3); }
+  .sb4 { background: var(--s4d); border: 1px solid rgba(196,122,255,0.3);color: var(--s4); }
+  .badge-num { font-size: 22px; line-height: 1; }
+  .badge-of  { font-size: 9px; opacity: 0.5; letter-spacing: 0.05em; }
+  .step-head-text h2 { font-size: 26px; font-weight: 800; color: #fff; line-height: 1.1; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .step-head-text .step-timing { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+
+  /* BLOCKS */
+  .block { margin-bottom: 22px; }
+  .block-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .bl1 { color: var(--s1); } .bl2 { color: var(--s2); } .bl3 { color: var(--s3); } .bl4 { color: var(--s4); }
+  .block-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .content-card { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 20px 22px; font-size: 14.5px; color: #b8bec8; line-height: 1.75; }
+
+  /* ELI5 */
+  .eli5 { background: #181610; border: 1px solid rgba(245,200,66,0.2); border-radius: 7px; padding: 22px 22px 18px; position: relative; }
+  .eli5-tag { position: absolute; top: -10px; left: 16px; background: var(--gold); color: #111; font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: 0.12em; padding: 2px 8px; border-radius: 3px; text-transform: uppercase; }
+  .eli5 p { font-size: 14px; color: #c8c0a0; line-height: 1.75; margin-top: 6px; }
+  .eli5 p + p { margin-top: 12px; }
+  .eli5 p strong { color: var(--gold); }
+
+  /* Speaker voice */
+  .speaker-voice { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-left: 3px solid var(--muted); border-radius: 5px; padding: 14px 18px; font-style: italic; font-size: 13.5px; color: #8a9099; line-height: 1.7; margin-top: 14px; }
+  .sv1 { border-left-color: var(--s1); } .sv2 { border-left-color: var(--s2); } .sv3 { border-left-color: var(--s3); } .sv4 { border-left-color: var(--s4); }
+
+  /* Concept grid */
+  .concept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media(max-width:560px) { .concept-grid { grid-template-columns: 1fr; } }
+  .concept-cell { background: rgba(255,255,255,0.025); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; }
+  .concept-cell h4 { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+  .concept-cell p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+  .cc1 h4 { color: var(--s1); } .cc2 h4 { color: var(--s2); } .cc3 h4 { color: var(--s3); } .cc4 h4 { color: var(--s4); }
+
+  /* Walkthrough timeline */
+  .walkthrough { position: relative; padding-left: 28px; display: flex; flex-direction: column; }
+  .walkthrough::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--border); }
+  .wt-item { position: relative; padding: 0 0 22px 22px; }
+  .wt-item:last-child { padding-bottom: 0; }
+  .wt-dot { position: absolute; left: -22px; top: 5px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bg); z-index: 1; }
+  .wd1 { background: var(--s1); } .wd2 { background: var(--s2); } .wd3 { background: var(--s3); } .wd4 { background: var(--s4); } .wd-g { background: var(--gold); }
+  .wt-phase-tag { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 5px; font-weight: 600; }
+  .wt-text { font-size: 14px; color: #9ca3b0; line-height: 1.7; }
+  .wt-text strong { color: var(--text); }
+
+  /* Process list */
+  .process-list { display: flex; flex-direction: column; gap: 8px; }
+  .process-item { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; padding: 12px 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 5px; }
+  .pnum { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .pn1 { background: var(--s1d); color: var(--s1); } .pn2 { background: var(--s2d); color: var(--s2); } .pn3 { background: var(--s3d); color: var(--s3); } .pn4 { background: var(--s4d); color: var(--s4); }
+  .ptext { font-size: 14px; color: #b0b8c4; line-height: 1.65; padding-top: 4px; }
+  .ptext strong { color: #d6d8dc; }
+
+  /* Chips */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip { font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.04em; }
+  .chip1 { background: var(--s1d); color: var(--s1); border: 1px solid rgba(0,212,255,0.2); }
+  .chip2 { background: var(--s2d); color: var(--s2); border: 1px solid rgba(0,232,123,0.2); }
+  .chip3 { background: var(--s3d); color: var(--s3); border: 1px solid rgba(255,124,58,0.2); }
+  .chip4 { background: var(--s4d); color: var(--s4); border: 1px solid rgba(196,122,255,0.2); }
+  .chip-g { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(245,200,66,0.2); }
+
+  /* Inline highlights */
+  .hl1 { color: var(--s1); font-weight: 600; } .hl2 { color: var(--s2); font-weight: 600; }
+  .hl3 { color: var(--s3); font-weight: 600; } .hl4 { color: var(--s4); font-weight: 600; }
+  .hlg { color: var(--gold); font-weight: 600; }
+
+  /* Sep */
+  .sep { height: 1px; background: var(--border); margin: 32px 0; }
+
+  /* Matrix */
+  .matrix { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 28px; }
+  .matrix-header { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border); }
+  .matrix-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; border-bottom: 1px solid var(--border); }
+  .matrix-row:last-child { border-bottom: none; }
+  .mcell { padding: 14px 16px; font-size: 13px; border-right: 1px solid var(--border); line-height: 1.55; }
+  .mcell:last-child { border-right: none; }
+  .mh { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+  .mh1 { color: var(--s1); } .mh2 { color: var(--s2); } .mh3 { color: var(--s3); } .mh4 { color: var(--s4); }
+  .mval { color: var(--muted); }
+  @media(max-width:640px) { .matrix-header, .matrix-row { grid-template-columns: 1fr 1fr; } .mcell:nth-child(2) { border-right: none; } }
+
+  /* Connect */
+  #connect { margin-bottom: 68px; }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--border); padding: 32px 0 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .footer-left { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dim); letter-spacing: 0.08em; }
+  .footer-right { display: flex; gap: 8px; flex-wrap: wrap; }
+  .footer-chip { font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 3px 9px; border-radius: 20px; background: var(--surface); color: var(--dim); border: 1px solid var(--border); letter-spacing: 0.06em; }
+
+  /* Animations */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .hero { animation: fadeUp .45s ease both; }
+  #overview { animation: fadeUp .5s ease both .05s; }
+  .structure-banner { animation: fadeUp .5s ease both .08s; }
+  .step-section { animation: fadeUp .5s ease both .1s; }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">4 STEPS</span>
+  <div class="div"></div>
+  <a href="#overview">Overview</a>
+  <a href="#structure">Lesson Flow</a>
+  <div class="div"></div>
+  <a href="#step1" class="s1">① Variables &amp; OUs</a>
+  <a href="#step2" class="s2">② High / Low Day</a>
+  <a href="#step3" class="s3">③ Distros</a>
+  <a href="#step4" class="s4">④ Pricing Clouds</a>
+  <div class="div"></div>
+  <a href="#connect">Connect It All</a>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-kicker">Week 3 · Day 4 · Daily Wargaming</div>
+    <h1>The <span>4 Steps</span> You Do<br>Every Single Day</h1>
+    <p class="hero-sub">A complete, sequential lesson on the four-step daily wargaming process executed at 8:30 AM — the framework the speaker calls "the enigma of all enigmas."</p>
+    <div class="hero-quote">
+      "If you just spent the next six months mastering and obsessing about those four steps, that is the enigma of all enigmas. And people don't realize it. They get bamboozled about everything else."
+      <cite>— Speaker, Week 3 Day 4</cite>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="overview">
+    <div class="section-label">The Framework</div>
+    <div class="section-title">Four Steps. Every Morning. Same Order.</div>
+    <p class="section-desc">These four steps run in sequence at 8:30 AM and answer one master question: <strong style="color:#d6d8dc">where is the high of the day and where is the low of the day?</strong> Everything else you do in trading is built on top of this foundation.</p>
+    <div class="steps-row">
+      <div class="step-pill sp1">
+        <div class="pill-num">STEP 01</div>
+        <div class="pill-name">Variables &amp; OUs</div>
+        <div class="pill-tag">Overnight context</div>
+      </div>
+      <div class="step-pill sp2">
+        <div class="pill-num">STEP 02</div>
+        <div class="pill-name">High Day / Low Day</div>
+        <div class="pill-tag">Timing of extremes</div>
+      </div>
+      <div class="step-pill sp3">
+        <div class="pill-num">STEP 03</div>
+        <div class="pill-name">Distros</div>
+        <div class="pill-tag">Session distributions</div>
+      </div>
+      <div class="step-pill sp4">
+        <div class="pill-num">STEP 04</div>
+        <div class="pill-name">Pricing Clouds</div>
+        <div class="pill-tag">Expected price model</div>
+      </div>
+    </div>
+    <div class="steps-connector">
+      <span>Overnight sets context</span>
+      <span class="arrow">→</span>
+      <span>Timing identifies extremes</span>
+      <span class="arrow">→</span>
+      <span>Distros confirm sessions</span>
+      <span class="arrow">→</span>
+      <span>Clouds show the shape</span>
+    </div>
+  </div>
+
+  <!-- LESSON FLOW BANNER -->
+  <div id="structure" class="structure-banner">
+    <h3>📚 How the Speaker Structured This Lesson — Sequentially Tagged</h3>
+    <div class="teach-flow">
+      <div class="teach-row">
+        <span class="teach-phase ph-quiz">① Cold Recall</span>
+        <div class="teach-content">Started by cold-calling students to name all four steps from memory before explaining anything. This forces <em>active retrieval</em>, not passive listening — your brain works far harder to fill the gap than to receive the answer. The steps emerged through student answers: Variables &amp; OUs → High Day/Low Day → Distros → Pricing Clouds.</div>
+      </div>
+      <div class="teach-row">
+        <span class="teach-phase ph-why">② The "Why" Conviction Bomb</span>
+        <div class="teach-content">Before any live example, the speaker delivered a short, intense conviction statement: <em>"You can make a fortune off these four steps alone. Six months of mastering this is enough. People get bamboozled by everything else."</em> This primes emotional commitment <em>before</em> cognitive load begins — you care about what comes next.</div>
+      </div>
+      <div class="teach-row">
+        <span class="teach-phase ph-live">③ Live Sept 2 Walkthrough</span>
+        <div class="teach-content">Pulled up a real September 2nd Tuesday session and walked through all four steps in real-time on chart. Drew Distros for each session. Counted 10-day median overlaps. Checked OU probability histograms. Identified High Day timing. Applied Pricing Cloud. Each action was <em>tagged to its step as he performed it.</em></div>
+      </div>
+      <div class="teach-row">
+        <span class="teach-phase ph-drill">④ Variable Drilling in Excel</span>
+        <div class="teach-content">Switched to Excel and drilled every Asia/London variable combination (Long True/False, Short True/False) against High Day and Low Day timing probabilities. This was the same four steps repeated across eight+ overnight scenarios — so students felt the pattern deeply across many repetitions, not just once.</div>
+      </div>
+      <div class="teach-row">
+        <span class="teach-phase ph-reveal">⑤ Contradicting Markets Layer</span>
+        <div class="teach-content">Introduced the "contradicting overnight" scenarios (e.g., Asia bullish + London bearish) to show how the same four steps behave when sessions disagree. Added the key insight: the 3:00–4:00 PM High/Low Day data is <em>variable-specific</em> — not general noise — only present in specific OU combinations.</div>
+      </div>
+      <div class="teach-row">
+        <span class="teach-phase ph-connect">⑥ Independent Variable Stacking</span>
+        <div class="teach-content">Closed by explaining <em>why</em> the four steps produce edge: each one is a <strong>completely independent measurement</strong>. Daily Profile, Candle Science, MF, and True/False Breakouts all look at the market differently. When independent signals all point the same direction — you have statistical edge. The same principle every quant hedge fund operates on.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 1 ═══ -->
+  <div id="step1" class="step-section">
+    <div class="step-header">
+      <div class="step-badge sb1"><span class="badge-num">1</span><span class="badge-of">of 4</span></div>
+      <div class="step-head-text">
+        <h2>Variables &amp; OUs</h2>
+        <div class="step-timing">Run first · Sets the entire overnight context · Filters everything that follows</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl1">① What It Is</div>
+      <div class="content-card">
+        <p>An <span class="hl1">OU</span> stands for <strong>Opening Unit</strong> — the opening range of each trading session (Asia, London, New York 1, New York 2). A <strong>Variable</strong> is the directional state that session took: <span class="hl1">Long True</span>, <span class="hl1">Long False</span>, <span class="hl1">Short True</span>, or <span class="hl1">Short False</span>.</p>
+        <br>
+        <p>Step 1 asks: <strong>What did Asia do? What did London do?</strong> Did they trend together in the same direction (a <em>trending overnight</em>) or did they contradict each other? This single classification tells you what kind of day to expect before New York even opens.</p>
+        <div class="speaker-voice sv1">"Variables and OUs. That's step one."</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl1">② ELI5 — Plain English</div>
+      <div class="eli5">
+        <span class="eli5-tag">ELI5</span>
+        <p>Imagine two weather stations. One covers <strong>overnight hours (Asia)</strong>, the other covers <strong>early morning (London)</strong>. Each station reports whether the wind blew <strong>north (bullish)</strong> or <strong>south (bearish)</strong>.</p>
+        <p>If both say north → that's a <strong>trending overnight</strong>. The market committed to a direction. If they say opposite things → that's a <strong>contradicting overnight</strong> and the day gets trickier.</p>
+        <p>The 4 possible states for each session: <strong>Long True</strong> (strongly bullish), <strong>Long False</strong> (weakly bullish / fakeout up), <strong>Short True</strong> (strongly bearish), <strong>Short False</strong> (weakly bearish / fakeout down). "True" is the stronger, more committed version. "False" is the deceptive, weaker version that still has directional bias but isn't as clean.</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl1">③ How the Teacher Applied It Live — tagged to lesson phase ③ &amp; ④</div>
+      <div class="walkthrough">
+        <div class="wt-item">
+          <div class="wt-dot wd1"></div>
+          <div class="wt-phase-tag hl1">Cold Recall First (Phase ①)</div>
+          <div class="wt-text">He didn't explain it — he <strong>asked students to name the steps</strong>. When someone said "wargaming" he drilled deeper: "What are the four steps that go into wargaming?" The mind fills gaps better than it absorbs delivered information.</div>
+        </div>
+        <div class="wt-item">
+          <div class="wt-dot wd1"></div>
+          <div class="wt-phase-tag hl1">Sept 2 Live Chart (Phase ③)</div>
+          <div class="wt-text">On the September 2nd example: London was <strong>Short True</strong> and the session context was also <strong>Short True</strong>. Both sessions agreed → trending bearish overnight. Conclusion: <em>"High probability I'm in the body of the daily candle and it'll be green — unless we start overspending."</em></div>
+        </div>
+        <div class="wt-item">
+          <div class="wt-dot wd1"></div>
+          <div class="wt-phase-tag hl1">Excel Drill Across All 8 Combos (Phase ④)</div>
+          <div class="wt-text">Every combination was drilled: Long True + Long True, Long True + Short False, Short False + Long True, Short True + Short True, and their contradicting counterparts. <strong>This is Step 1 applied at scale</strong> — understanding what each overnight pairing means for timing and direction through the rest of the day.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl1">④ Key Concepts</div>
+      <div class="concept-grid">
+        <div class="concept-cell cc1">
+          <h4>Trending Overnight</h4>
+          <p>Asia and London move the same direction. Expect one extreme of the day to lock in early. A "firecracker" reversal back into range usually follows before any continuation.</p>
+        </div>
+        <div class="concept-cell cc1">
+          <h4>Contradicting Overnight</h4>
+          <p>Asia and London go opposite ways. Which session was "True"? That's the stronger side. The "False" session is still directional — just the weaker version of a move in the same general direction.</p>
+        </div>
+        <div class="concept-cell cc1">
+          <h4>True vs. False</h4>
+          <p>"True" = market committed hard. Short True is the strongest bearish signature possible. "False" = fakeout in that direction — still has a lean, just with more chop and noise involved.</p>
+        </div>
+        <div class="concept-cell cc1">
+          <h4>The 4 Variable States</h4>
+          <p>Long True · Long False · Short True · Short False. Each session picks one. Combine Asia + London's state → your overnight context filter for all remaining steps.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 2 ═══ -->
+  <div id="step2" class="step-section">
+    <div class="step-header">
+      <div class="step-badge sb2"><span class="badge-num">2</span><span class="badge-of">of 4</span></div>
+      <div class="step-head-text">
+        <h2>High Day / Low Day</h2>
+        <div class="step-timing">Run second · Identifies when the day's extreme will form · Uses 20+ years of data</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl2">① What It Is</div>
+      <div class="content-card">
+        <p>Once you know the overnight context (Step 1), you ask: <strong>When will the high of the day form? When will the low of the day form?</strong> This step uses 20+ years of historical data filtered by the overnight variable combination from Step 1 to produce a <em>probability histogram</em> — showing which times the day's extremes formed most often.</p>
+        <br>
+        <p>The output is a bar chart showing probabilities at each time of day. The tallest bars (the <strong>mode</strong>) are where you focus. There's also a <strong>drop-off time</strong> — after that point, if the extreme hasn't formed, it's likely not forming. Stop targeting it.</p>
+        <div class="speaker-voice sv2">"High day, low day. Step two."</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl2">② ELI5 — Plain English</div>
+      <div class="eli5">
+        <span class="eli5-tag">ELI5</span>
+        <p>Imagine you have a database of every NASDAQ day where <strong>Asia went Short True and London went Short True.</strong> For each of those days, someone recorded: <em>"What time did the highest price of the day happen?"</em> and <em>"What time did the lowest price happen?"</em></p>
+        <p>Plot all those answers on a bar chart. The tallest bar tells you: <em>historically, in this exact overnight setup, the market made its final low most often right around 9:30–10:30 NY time.</em> That's your timing window to watch.</p>
+        <p><strong>Thick data = signal. Thin data = noise.</strong> The speaker only cares about the tall bars — the concentrated clusters. If a small bar exists at some weird time, that's anomaly data from random events scattered across different variable setups. He ignores it. The <strong>drop-off time</strong> is when the data cliff-drops — after that, if the extreme hasn't happened, it probably won't. Don't trade for it.</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl2">③ How the Teacher Applied It Live — tagged to lesson phase ③ &amp; ④</div>
+      <div class="walkthrough">
+        <div class="wt-item">
+          <div class="wt-dot wd2"></div>
+          <div class="wt-phase-tag hl2">Read the Histogram (Phase ③)</div>
+          <div class="wt-text">On Sept 2nd with Long False / Short True context for NY1: the High Day histogram showed <strong>"1,800 High Day at 9:30 Low Day"</strong> — the mode was dominant and, in his words, <em>"standing out like a thumb."</em> That became the locked timing expectation.</div>
+        </div>
+        <div class="wt-item">
+          <div class="wt-dot wd2"></div>
+          <div class="wt-phase-tag hl2">Mode + Median + Drop-Off (Phase ③)</div>
+          <div class="wt-text">He looked at the <strong>mode left of median</strong> and <strong>mode right of median</strong> separately — primary cluster controlled ~64%, secondary ~36%. Then identified the <strong>drop-off at 10:30</strong>: "If we haven't hit it, we're more than likely not going to hit it. I'm not going to target it."</div>
+        </div>
+        <div class="wt-item">
+          <div class="wt-dot wd2"></div>
+          <div class="wt-phase-tag hl2">Cross-Reference with Distros (Phase ③)</div>
+          <div class="wt-text">He confirmed: 10-day median range = 285 points, we put in 449 points. <strong>Way overspent.</strong> This DRO check (Step 3 data used early) confirmed the high was likely already in and ranging/reversal behavior was expected for the rest of the session.</div>
+        </div>
+        <div class="wt-item">
+          <div class="wt-dot wd2"></div>
+          <div class="wt-phase-tag hl2">The 3–4 PM Insight (Phase ⑤)</div>
+          <div class="wt-text">In the contradicting markets drill, he revealed: certain overnight combos produce a dominant <strong>3:00–4:00 PM high/low day</strong> that looks like noise in the full 20-year raw data — but when you filter by the specific variables that created it, it's concentrated signal. Not anomaly. This is only visible through Step 1 filtering.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl2">④ Key Concepts</div>
+      <div class="concept-grid">
+        <div class="concept-cell cc2">
+          <h4>Thick Data vs. Anomaly</h4>
+          <p>"The data's got to be thick for me to give a crap about it." Scattered, thin bars = random noise from many different variable setups. Thick, concentrated bars = genuine timing edge filtered to this specific overnight scenario.</p>
+        </div>
+        <div class="concept-cell cc2">
+          <h4>Drop-Off Time</h4>
+          <p>Every High/Low Day distribution has a cliff-drop point. That's your cut-off: if the extreme hasn't formed by that time, stop targeting it. On Sept 2nd: 10:30 was the drop-off. Don't chase after it.</p>
+        </div>
+        <div class="concept-cell cc2">
+          <h4>Mode Left vs. Right of Median</h4>
+          <p>Two distinct time clusters can exist in one histogram. The larger cluster controls more of the probability; the smaller one is still valid but weaker. Know which cluster dominates your specific setup.</p>
+        </div>
+        <div class="concept-cell cc2">
+          <h4>Independent from Step 1</h4>
+          <p>The histogram is filtered by Step 1's result but is a completely separate statistical measurement. They're independent variables — that's why they stack and create stronger conviction when they both agree on direction.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 3 ═══ -->
+  <div id="step3" class="step-section">
+    <div class="step-header">
+      <div class="step-badge sb3"><span class="badge-num">3</span><span class="badge-of">of 4</span></div>
+      <div class="step-head-text">
+        <h2>Distros</h2>
+        <div class="step-timing">Run third · Session distribution ranges · Confirms trend vs. mean-reversion regime</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl3">① What It Is</div>
+      <div class="content-card">
+        <p><span class="hl3">Distros</span> (Distributions) are the historical range distributions for each trading session — Asia, London, New York 1, and New York 2. Each session has a statistical distribution of how far (in points/handles) it typically moves. The key reference levels inside a Distro are the <strong>median</strong> (midpoint of all historical moves) and the <strong>mode</strong> (the single most common move size).</p>
+        <br>
+        <p>In Step 3, you draw these Distros on your chart for each session, then check: has the current session <em>overspent</em> or <em>underspent</em> its expected range? You also line the session Distros up with the <strong>10-day median range</strong> and count how many times the session distributions <em>overlap</em> the 10-day range. Each overlap signals mean-reverting behavior.</p>
+        <div class="speaker-voice sv3">"I draw out my Distros for each session and the 10-day, lining the quarters up with the 10-day."</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl3">② ELI5 — Plain English</div>
+      <div class="eli5">
+        <span class="eli5-tag">ELI5</span>
+        <p>Think of each session like a runner with a typical distance. History says <strong>London runners average 80 points before stopping.</strong> Some days 40, some days 140 — but the most common (the mode) is around 70–80.</p>
+        <p>Today London ran only <strong>25 points</strong> → <strong>underspent</strong>. Room still remains. New York might pick up the leftover move. Or flip it: London ran <strong>150 points</strong> → <strong>overspent</strong>. Energy is burned. Expect price to snap back toward the middle — don't chase the run.</p>
+        <p>The <strong>10-day overlap count</strong> is the key extra check: if multiple sessions all overlap within the 10-day range, you're in a <strong>cheap, mean-reverting market.</strong> On Sept 2nd there were <strong>2 overlaps</strong> — confirming lots of retracements, no strong trend, back-and-forth behavior expected all day. Knowing this before 8:30 changes everything about how you plan the session.</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl3">③ How the Teacher Applied It Live — tagged to lesson phase ③</div>
+      <div class="walkthrough">
+        <div class="wt-item">
+          <div class="wt-dot wd3"></div>
+          <div class="wt-phase-tag hl3">Drew the Distros</div>
+          <div class="wt-text">On the Sept 2nd chart, drew Distros for <strong>Asia, London, NY1, and NY2</strong> — all four sessions. Then lined them up against the 10-day median range with quarters. Counted overlaps out loud: <em>"one… two."</em></div>
+        </div>
+        <div class="wt-item">
+          <div class="wt-dot wd3"></div>
+          <div class="wt-phase-tag hl3">Read the Overlap Count</div>
+          <div class="wt-text">Two overlaps: <em>"This is a very cheap market. I can expect a lot of retracements, higher highs, lower lows, higher lows, lower highs — reversion of the mean, not trend behavior."</em> That one count changed the entire expectation for the day — don't look for trends, look for reversions.</div>
+        </div>
+        <div class="wt-item">
+          <div class="wt-dot wd3"></div>
+          <div class="wt-phase-tag hl3">Checked Overspend/Underspend</div>
+          <div class="wt-text">Asia: did not overspend. London: overspent slightly by 25 basis points. At 8:30 he confirmed: London was definitely overspending. This locked in the reversal expectation — overspent sessions snap back. Combined with the Short True signature from Step 1, the picture was clear.</div>
+        </div>
+        <div class="wt-item">
+          <div class="wt-dot wd3"></div>
+          <div class="wt-phase-tag hl3">The Standard Deviation Insight</div>
+          <div class="wt-text">Briefly mentioned: the <strong>width of the Pricing Cloud</strong> (Step 4) is the raw standard deviation of the session distribution — not the social-media multiplier method. Wide green/red pill spacing = high variance = ranging. This directly connects Step 3's Distro spread to Step 4's visual shape.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl3">④ Key Concepts</div>
+      <div class="concept-grid">
+        <div class="concept-cell cc3">
+          <h4>Overspent Session</h4>
+          <p>Session moved beyond its historical distribution. Energy is burned. Expect the market to snap back toward the mean — the move is statistically exhausted, not ripe for chasing.</p>
+        </div>
+        <div class="concept-cell cc3">
+          <h4>Underspent Session</h4>
+          <p>Session moved less than its historical range. Room remains. The next session may inherit that leftover energy and push further in the same direction — or wait until NY to complete it.</p>
+        </div>
+        <div class="concept-cell cc3">
+          <h4>10-Day Overlap Count</h4>
+          <p>How many session Distros fall within the 10-day median range. 0–1 overlaps = trending potential. 2+ overlaps = cheap, mean-reverting market. More overlaps = more back-and-forth expected throughout the day.</p>
+        </div>
+        <div class="concept-cell cc3">
+          <h4>Mode vs. Median in Distros</h4>
+          <p>Mode = the single most common session range. Median = the midpoint of all ranges. When a session exceeds its mode but stays under the median, it's in an extended zone. Beyond the median = true overspend.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 4 ═══ -->
+  <div id="step4" class="step-section">
+    <div class="step-header">
+      <div class="step-badge sb4"><span class="badge-num">4</span><span class="badge-of">of 4</span></div>
+      <div class="step-head-text">
+        <h2>Pricing Clouds</h2>
+        <div class="step-timing">Run last · Visual expected price model · Sets up the actual trade plan</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl4">① What It Is</div>
+      <div class="content-card">
+        <p>The <span class="hl4">Pricing Cloud</span> is the visual representation of the most probable price path for the session, drawn directly on the chart. It shows: where price is expected to travel, what the reversal zone looks like, and what shape the move should take. Its boundaries come from Step 3's Distro data — the cloud's <em>width</em> is the raw standard deviation of that distribution.</p>
+        <br>
+        <p>The cloud has two boundary markers: a <span style="color:#00e87b;font-weight:600">green pill</span> (upper boundary: 1 standard deviation up from the midpoint) and a <span style="color:#ff4f6d;font-weight:600">red pill</span> (lower boundary: 1 standard deviation down). The closer they are → cleaner trend. The farther apart → more variance, more ranging.</p>
+        <br>
+        <p>At this step you also identify the <strong>Four-Step Reversal</strong> — the specific price sequence that confirms a reversal is actually occurring inside the cloud zone at the timing window from Step 2. Without it, price just being <em>near</em> the zone means nothing.</p>
+        <div class="speaker-voice sv4">"Pricing clouds. That's it. You can make a fortune off of those four steps."</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl4">② ELI5 — Plain English</div>
+      <div class="eli5">
+        <span class="eli5-tag">ELI5</span>
+        <p>After doing Steps 1–3, you know <em>what kind of day it is</em>, <em>when the extremes should form</em>, and <em>whether sessions are overspent or not.</em> The Pricing Cloud is like <strong>drawing the expected shape of the day on your chart before the day happens.</strong></p>
+        <p>Will it go down then bounce up and range? Will it shoot straight down and keep going? Will it go up first then reverse? The cloud gives you a picture of the most statistically likely shape <em>before</em> price draws it.</p>
+        <p>The <strong>green pill</strong> is the top of the cloud (price shouldn't go above this in a bearish day). The <strong>red pill</strong> is the bottom (price shouldn't go below this in a bullish day). Wide apart → messy, ranging shape. Close together → clean, trending shape.</p>
+        <p>The <strong>Four-Step Reversal</strong> is the final unlock. You don't just trade because price reached the cloud zone. You wait for a specific 4-move confirmation sequence that says: <em>yes, the reversal is actually happening now</em>. Without that sequence — no entry. With it — you "smack it with everything you've got."</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl4">③ How the Teacher Applied It Live — tagged to lesson phase ③ &amp; ⑥</div>
+      <div class="walkthrough">
+        <div class="wt-item">
+          <div class="wt-dot wd4"></div>
+          <div class="wt-phase-tag hl4">Identified the Scenario (Phase ③)</div>
+          <div class="wt-text">On Sept 2nd with Short False as the most probable scenario: the cloud showed a <strong>green pill approach</strong> — price drops to a low around 8:55, then reverses up. Short False = down first then back up. He memorized what the price cloud looks like for this setup and could describe it before looking.</div>
+        </div>
+        <div class="wt-item">
+          <div class="wt-dot wd4"></div>
+          <div class="wt-phase-tag hl4">Read the Pill Distance (Phase ③)</div>
+          <div class="wt-text">Green and red pills were <strong>far apart</strong> — confirming Step 3's finding (2 overlaps, cheap market, high variance). Wide cloud = ranging expected. Primary target: <strong>P12 mid at 9:30–9:45 window</strong> with 85% probability. That's where longs would be covered and runners extended from.</div>
+        </div>
+        <div class="wt-item">
+          <div class="wt-dot wd4"></div>
+          <div class="wt-phase-tag hl4">Set the Trade Plan (Phase ③)</div>
+          <div class="wt-text">Plan: look for the Four-Step Reversal between 9:30–10:30 (Step 2's timing window) inside the cloud zone. If you get it → trade longs to the P12 mid zone. Cover queen first, add to cover, keep runners going to the highest probable target. If no Four-Step Reversal by drop-off time → switch to Short True (the alternative path).</div>
+        </div>
+        <div class="wt-item">
+          <div class="wt-dot wd4"></div>
+          <div class="wt-phase-tag hl4">All Four Steps Converging (Phase ⑥)</div>
+          <div class="wt-text"><em>"If candle science says reversal here, if daily profile says reversal here, if your breaker happens on the five-minute, or you get that Four-Step Reversal at 9:30 — you're going to smack this with everything you've got."</em> That's four completely independent variables all pointing at the same answer. That's edge.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label bl4">④ Key Concepts</div>
+      <div class="concept-grid">
+        <div class="concept-cell cc4">
+          <h4>Green Pill / Red Pill</h4>
+          <p>Green = upper cloud boundary (1 standard deviation above midpoint). Red = lower boundary (1 standard deviation below). Together they frame the statistically expected price range for the session based on Distro data.</p>
+        </div>
+        <div class="concept-cell cc4">
+          <h4>Cloud Width = Variance</h4>
+          <p>Wide cloud = high variance in how the move played out historically = ranging, lots of wiggles, back-and-forth expected. Narrow cloud = low variance = cleaner, more directional price action. Read the width before reading the direction.</p>
+        </div>
+        <div class="concept-cell cc4">
+          <h4>Four-Step Reversal</h4>
+          <p>The specific price-action sequence required to confirm a reversal inside the cloud zone at the Step 2 timing window. Price just reaching the zone is not enough. The reversal must show itself in the correct sequence — then and only then do you enter.</p>
+        </div>
+        <div class="concept-cell cc4">
+          <h4>False Path vs. True Path</h4>
+          <p>The cloud has a primary path (the "False" scenario: the reversal back toward range) and a backup path (the "True" scenario: trend continuation). Trade the higher-probability False path. Switch to True only if the drop-off time arrives without the Four-Step Reversal appearing.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CONNECT IT ALL ═══ -->
+  <div id="connect">
+    <div class="section-label">The Full Picture</div>
+    <div class="section-title">How the Four Steps Connect Into One Plan</div>
+    <p class="section-desc">Each step answers a different question using completely independent data. Together they converge into a single, high-conviction trade plan. Here's the chain — simplified.</p>
+
+    <div class="block">
+      <div class="process-list">
+        <div class="process-item">
+          <div class="pnum pn1">1</div>
+          <div class="ptext"><strong>Variables &amp; OUs</strong> tells you <em>what the overnight market decided to do.</em> Trending or contradicting? This is your <span class="hl1">daily context filter</span> — every other step is run through it.</div>
+        </div>
+        <div class="process-item">
+          <div class="pnum pn2">2</div>
+          <div class="ptext"><strong>High Day / Low Day</strong> (filtered by Step 1) tells you <em>when the extreme of the day should form.</em> This gives you your <span class="hl2">timing window</span> — you know where to look on the clock.</div>
+        </div>
+        <div class="process-item">
+          <div class="pnum pn3">3</div>
+          <div class="ptext"><strong>Distros</strong> tell you <em>whether sessions overspent or underspent,</em> and whether the market is cheap (mean-reverting) or trending. This <span class="hl3">confirms and upgrades</span> what Steps 1 and 2 suggested — or adds caution flags.</div>
+        </div>
+        <div class="process-item">
+          <div class="pnum pn4">4</div>
+          <div class="ptext"><strong>Pricing Clouds</strong> paint the <em>expected shape on the chart.</em> Now you have a direction, a visual zone, a timing window, and a reversal trigger. <span class="hl4">All you do is wait for the Four-Step Reversal</span> at the right time in the right zone.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="block">
+      <div class="block-label" style="color:var(--gold)">The Master Question All Four Steps Exist to Answer</div>
+      <div class="content-card" style="border-color:rgba(245,200,66,0.2); background:#171510;">
+        <p style="font-size:17px; color:#e8d880; font-weight:700; margin-bottom:12px; line-height:1.4;">"Has one of the extremes of the day already been put in?"</p>
+        <p>If you can answer this confidently by 8:30 AM, you know: <strong>what direction to look for trades</strong>, <strong>what time the other extreme will likely form</strong>, <strong>what price zone to watch</strong>, and <strong>what the reversal confirmation looks like.</strong> That's a complete trade plan — built before New York opens.</p>
+        <div class="chip-row">
+          <span class="chip chip1">Variables &amp; OUs → Context</span>
+          <span class="chip chip2">High Day / Low Day → Timing</span>
+          <span class="chip chip3">Distros → Confirmation</span>
+          <span class="chip chip4">Pricing Clouds → Shape + Trigger</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-label" style="color:var(--muted)">At-a-Glance Summary</div>
+      <div class="matrix">
+        <div class="matrix-header">
+          <div class="mcell mh mh1">Step 1 — Variables &amp; OUs</div>
+          <div class="mcell mh mh2">Step 2 — High/Low Day</div>
+          <div class="mcell mh mh3">Step 3 — Distros</div>
+          <div class="mcell mh mh4">Step 4 — Pricing Clouds</div>
+        </div>
+        <div class="matrix-row">
+          <div class="mcell mval">What did Asia + London do overnight?</div>
+          <div class="mcell mval">When does the day's extreme form?</div>
+          <div class="mcell mval">Did sessions overspend or underspend?</div>
+          <div class="mcell mval">What does the expected path look like?</div>
+        </div>
+        <div class="matrix-row">
+          <div class="mcell mval">Trending or Contradicting overnight</div>
+          <div class="mcell mval">Histogram mode + drop-off time</div>
+          <div class="mcell mval">Overlap count + median check</div>
+          <div class="mcell mval">Green/Red pill + cloud width</div>
+        </div>
+        <div class="matrix-row">
+          <div class="mcell mval">Long / Short · True / False</div>
+          <div class="mcell mval">68–78% probability windows</div>
+          <div class="mcell mval">Cheap vs. trending regime</div>
+          <div class="mcell mval">Four-Step Reversal as the trigger</div>
+        </div>
+        <div class="matrix-row">
+          <div class="mcell" style="color:var(--s1);font-size:12px;font-family:'IBM Plex Mono',monospace;">→ Filters everything</div>
+          <div class="mcell" style="color:var(--s2);font-size:12px;font-family:'IBM Plex Mono',monospace;">→ Sets the clock</div>
+          <div class="mcell" style="color:var(--s3);font-size:12px;font-family:'IBM Plex Mono',monospace;">→ Confirms the regime</div>
+          <div class="mcell" style="color:var(--s4);font-size:12px;font-family:'IBM Plex Mono',monospace;">→ Pulls the trigger</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="eli5">
+        <span class="eli5-tag">The Big Idea</span>
+        <p>Each step is a <strong>completely independent variable</strong> — measuring the market from a different angle, using different data. Daily Profile, Candle Science, MF, the Four-Step Reversal. They don't share inputs. When they all point at the same answer — <em>"expect reversal here, at this time, in this zone"</em> — you're not guessing. You're stacking independent confirmation. That's the same principle every serious quant fund operates on.</p>
+        <p>The speaker's exact words: <strong>"If you just mastered those four steps — you didn't do candle signs, you didn't do quarters, you didn't do anything else — you can make a fortune."</strong> That's not a guarantee. That's a statement about how much probability and edge live inside a well-executed, obsessively studied, four-step wargaming process applied consistently every single morning at 8:30.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-left">WEEK 3 · DAY 4 · DAILY WARGAMING FRAMEWORK</div>
+    <div class="footer-right">
+      <span class="footer-chip">Variables &amp; OUs</span>
+      <span class="footer-chip">High / Low Day</span>
+      <span class="footer-chip">Distros</span>
+      <span class="footer-chip">Pricing Clouds</span>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

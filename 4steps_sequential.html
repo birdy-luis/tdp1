@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4 Steps — Sequential Breakdown</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap');
+
+  :root {
+    --bg:      #111213;
+    --surface: #181a1c;
+    --card:    #1e2023;
+    --border:  #2a2d32;
+    --text:    #d0d4da;
+    --muted:   #5e6673;
+    --dim:     #3c4149;
+    --s1: #00d4ff;  --s1d: rgba(0,212,255,0.08);   --s1b: rgba(0,212,255,0.18);
+    --s2: #00e87b;  --s2d: rgba(0,232,123,0.08);   --s2b: rgba(0,232,123,0.18);
+    --s3: #ff7c3a;  --s3d: rgba(255,124,58,0.08);  --s3b: rgba(255,124,58,0.18);
+    --s4: #c47aff;  --s4d: rgba(196,122,255,0.08); --s4b: rgba(196,122,255,0.18);
+    --gold: #f5c842; --gold-d: rgba(245,200,66,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(17,18,19,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 4px;
+    padding: 0 24px; height: 48px; overflow-x: auto;
+  }
+  nav a {
+    color: var(--muted); text-decoration: none;
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 3px;
+    border: 1px solid transparent; white-space: nowrap;
+    transition: all .18s;
+  }
+  nav a:hover { color: var(--text); border-color: var(--border); }
+  nav a.n1:hover { color: var(--s1); border-color: var(--s1b); background: var(--s1d); }
+  nav a.n2:hover { color: var(--s2); border-color: var(--s2b); background: var(--s2d); }
+  nav a.n3:hover { color: var(--s3); border-color: var(--s3b); background: var(--s3d); }
+  nav a.n4:hover { color: var(--s4); border-color: var(--s4b); background: var(--s4d); }
+  nav .nd { width: 1px; height: 14px; background: var(--dim); flex-shrink: 0; margin: 0 2px; }
+  nav .logo { font-size: 10px; font-weight: 600; color: var(--dim); letter-spacing: 0.12em; margin-right: 6px; white-space: nowrap; }
+
+  /* ── PAGE ── */
+  .page { max-width: 900px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 52px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 52px;
+  }
+  .hero-kicker {
+    font-size: 10px; letter-spacing: 0.16em; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hero-kicker::before { content: ''; width: 24px; height: 1px; background: var(--muted); }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: 800; color: #fff;
+    letter-spacing: -0.02em; line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .hero h1 span.c1 { color: var(--s1); }
+  .hero-sub { font-size: 12px; color: var(--muted); max-width: 560px; line-height: 1.7; margin-bottom: 24px; }
+  .step-pills-mini {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .spm {
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 20px;
+  }
+  .spm1 { background: var(--s1d); color: var(--s1); border: 1px solid var(--s1b); }
+  .spm2 { background: var(--s2d); color: var(--s2); border: 1px solid var(--s2b); }
+  .spm3 { background: var(--s3d); color: var(--s3); border: 1px solid var(--s3b); }
+  .spm4 { background: var(--s4d); color: var(--s4); border: 1px solid var(--s4b); }
+
+  /* ── STEP BLOCK ── */
+  .step-block { margin-bottom: 56px; }
+
+  .step-title-row {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 6px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px; font-weight: 800;
+    line-height: 1; letter-spacing: -0.03em;
+    flex-shrink: 0;
+  }
+  .sn1 { color: var(--s1); } .sn2 { color: var(--s2); } .sn3 { color: var(--s3); } .sn4 { color: var(--s4); }
+  .step-title-text h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700; color: #fff;
+    line-height: 1.1; margin-bottom: 3px;
+  }
+  .step-title-text .st-sub {
+    font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  /* ── PHASE GROUPS ── */
+  .phase-group { margin-bottom: 6px; }
+
+  .phase-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600;
+    padding: 3px 10px; border-radius: 3px;
+    margin-bottom: 6px;
+  }
+  .pl-setup   { background: rgba(245,200,66,0.08);  color: var(--gold);  border: 1px solid rgba(245,200,66,0.18); }
+  .pl-live    { background: var(--s2d); color: var(--s2); border: 1px solid var(--s2b); }
+  .pl-drill   { background: var(--s4d); color: var(--s4); border: 1px solid var(--s4b); }
+  .pl-insight { background: var(--s3d); color: var(--s3); border: 1px solid var(--s3b); }
+  .pl-conc    { background: var(--s1d); color: var(--s1); border: 1px solid var(--s1b); }
+
+  /* ── BULLET LIST ── */
+  .blist {
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .blist li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: #a8b0bc;
+    line-height: 1.65;
+    transition: background .15s;
+  }
+  .blist li:last-child { border-bottom: none; }
+  .blist li:hover { background: rgba(255,255,255,0.02); }
+  .bullet {
+    width: 6px; height: 6px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 7px;
+  }
+  .b1 { background: var(--s1); } .b2 { background: var(--s2); }
+  .b3 { background: var(--s3); } .b4 { background: var(--s4); }
+  .b-gold { background: var(--gold); }
+  .blist li strong { color: #d8dce4; font-weight: 500; }
+  .blist li em { color: var(--muted); font-style: normal; }
+  .blist li .quote {
+    display: block; margin-top: 5px;
+    font-size: 11.5px; color: var(--muted);
+    font-style: italic; border-left: 2px solid var(--dim);
+    padding-left: 10px; line-height: 1.6;
+  }
+
+  /* seq number inside bullet */
+  .seq {
+    font-size: 9px; letter-spacing: 0.04em;
+    color: var(--dim); font-weight: 600;
+    display: block; text-align: right;
+    padding-top: 2px;
+  }
+
+  /* ── DIVIDER ── */
+  .sep { height: 1px; background: var(--border); margin: 10px 0 16px; }
+
+  /* ── INLINE COLORS ── */
+  .t1 { color: var(--s1); } .t2 { color: var(--s2); } .t3 { color: var(--s3); } .t4 { color: var(--s4); } .tg { color: var(--gold); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0 0;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .fl { font-size: 10px; color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; }
+  .fr { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fc { font-size: 10px; padding: 2px 8px; border-radius: 12px; background: var(--surface); color: var(--dim); border: 1px solid var(--border); letter-spacing: 0.04em; }
+
+  /* ── ANIM ── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  .hero { animation: fadeUp .4s ease both; }
+  .step-block { animation: fadeUp .45s ease both; }
+  .step-block:nth-child(1) { animation-delay:.05s; }
+  .step-block:nth-child(2) { animation-delay:.10s; }
+  .step-block:nth-child(3) { animation-delay:.15s; }
+  .step-block:nth-child(4) { animation-delay:.20s; }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">SEQ</span>
+  <div class="nd"></div>
+  <a href="#step1" class="n1">① Variables &amp; OUs</a>
+  <a href="#step2" class="n2">② High / Low Day</a>
+  <a href="#step3" class="n3">③ Distros</a>
+  <a href="#step4" class="n4">④ Pricing Clouds</a>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-kicker">Week 3 · Day 4 · Sequential Log</div>
+    <h1>Everything He Did —<br><span class="c1">In Order</span></h1>
+    <p class="hero-sub">Every action taken in the lesson, bullet by bullet, grouped under the step it belongs to. Exactly as it happened — nothing reordered, nothing skipped.</p>
+    <div class="step-pills-mini">
+      <span class="spm spm1">① Variables &amp; OUs</span>
+      <span class="spm spm2">② High Day / Low Day</span>
+      <span class="spm spm3">③ Distros</span>
+      <span class="spm spm4">④ Pricing Clouds</span>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════
+       STEP 1 — VARIABLES & OUs
+  ═══════════════════════════════════════════════════════════ -->
+  <div id="step1" class="step-block">
+
+    <div class="step-title-row">
+      <div class="step-num sn1">01</div>
+      <div class="step-title-text">
+        <h2>Variables &amp; OUs</h2>
+        <div class="st-sub">Overnight context · What did Asia &amp; London do?</div>
+      </div>
+    </div>
+
+    <!-- SETUP / INTRO -->
+    <div class="phase-group">
+      <div class="phase-label pl-setup">Setup &amp; Recall</div>
+      <ul class="blist">
+        <li>
+          <span class="bullet b1"></span>
+          <span>Opened class by asking students to write out the four steps "as simple as possible" — <strong>cold recall before any teaching.</strong> Didn't explain anything first.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>When a student answered "wargaming," he pushed back: <strong>"What are the four steps that go into wargaming with the daily profile?"</strong> — drilling below the surface answer.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Gave students the first one himself to unlock the recall: <strong>"I'll give you the first one — Variables and OUs."</strong></span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Students correctly identified all four steps in sequence from memory: Variables &amp; OUs → High Day / Low Day → Distros → Pricing Clouds.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Immediately clarified scope: <strong>"Candle science has a whole separate layer. Those are completely independent variables."</strong> — drawing a firm boundary around what the 4 steps are and aren't.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- LIVE CHART -->
+    <div class="phase-group">
+      <div class="phase-label pl-live">Live Chart — Sept 2 Walkthrough</div>
+      <ul class="blist">
+        <li>
+          <span class="bullet b1"></span>
+          <span>Pulled up the <strong>September 2nd, Tuesday</strong> session on chart.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Identified London's variable state: <strong>Short True.</strong></span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Identified the session context variable: also <strong>Short True.</strong></span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Concluded: both sessions agreed → <strong>trending bearish overnight.</strong>
+            <span class="quote">"London was short true, true. So I know there's a hell of a good possibility — this is what we're going to talk about with the overnight steal — to lock in a low high day, low day."</span>
+          </span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>From that alignment alone, drew a high-probability inference: <strong>"High probability I am in the body of the daily candle. There's statistical proof it's going to be green — unless we start overspending."</strong></span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Changed data set from Asia back to New York for the NY1 context check.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Confirmed New York 1 also showed <strong>Short True / Short True</strong> — all three sessions aligned bearish.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Noted the rule: <strong>same four steps applied identically regardless of which session you're trading</strong> — Asia uses NY1 + NY2 as prior sessions; London uses Asia + NY2; NY1 uses Asia + London; NY2 uses NY1 + London.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- EXCEL DRILL -->
+    <div class="phase-group">
+      <div class="phase-label pl-drill">Excel Variable Drill</div>
+      <ul class="blist">
+        <li>
+          <span class="bullet b1"></span>
+          <span>Switched to Excel. Asked students: <strong>"Out of the four possible outcomes Asia can do, how many are bullish and what are they?"</strong></span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Students identified the two bullish Asia states: <strong>Long True</strong> and <strong>Short False.</strong></span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Built out the trending overnight matrix: <strong>Long True + Long True</strong> (Asia bull + London bull) as the first scenario.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Added <strong>Long True + Short False</strong> (Asia bull + London fakeout up) — still a bullish lean, just weaker on the London side.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Added <strong>Short False + Long True</strong> and <strong>Short False + Short False</strong> — completing all four trending bullish overnight combinations.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Labeled all same-direction combos as <strong>"trending overnights"</strong> — the ones where Asia and London lined up in the same direction.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Explained the significance: <strong>"In trending overnights, we expect a low day or high day to be put in — and a firecracker back into the range before continuing in the direction."</strong></span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Built out the <strong>contradicting overnight matrix</strong> — Long True + Short True, Short True + Long True, Short False + Long False, Long False + Short False — where Asia and London moved in opposite directions.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Confirmed the logic: <strong>"What's the opposite of a Long True? A Short True. What's the opposite of a Long False? A Short False."</strong> — making the contradicting matrix construction systematic.</span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Described the difference between True and False: <strong>"Short True is the strongest bearish signature possible. Long False is the weaker bearish signature — it's not weak, but it's just not as strong."</strong></span>
+        </li>
+        <li>
+          <span class="bullet b1"></span>
+          <span>Referenced external validation: <strong>"There are Twitter spaces where people say 'if this does this, it leads to that' — now you guys have the ability to jump in and say 'he's right about that.'"</strong></span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════
+       STEP 2 — HIGH DAY / LOW DAY
+  ═══════════════════════════════════════════════════════════ -->
+  <div id="step2" class="step-block">
+
+    <div class="step-title-row">
+      <div class="step-num sn2">02</div>
+      <div class="step-title-text">
+        <h2>High Day / Low Day</h2>
+        <div class="st-sub">When does the day's extreme form? · Probability histograms filtered by Step 1</div>
+      </div>
+    </div>
+
+    <!-- LIVE CHART -->
+    <div class="phase-group">
+      <div class="phase-label pl-live">Live Chart — Sept 2 Walkthrough</div>
+      <ul class="blist">
+        <li>
+          <span class="bullet b2"></span>
+          <span>With the Short True / Short True overnight context locked, moved to the <strong>High Day / Low Day probability histogram.</strong></span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Pressed <strong>"False"</strong> in the daily profile tool (Short False as the primary scenario — higher probability than Short True continuing) to see what the timing distribution looked like for a reversal day.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Immediately identified the dominant timing: <strong>"I see 1,800 High Day at 9:30 Low Day — it's just standing out like a thumb."</strong></span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Identified the <strong>mode on the left side of the median</strong> and the <strong>mode on the right side of the median</strong> separately — to understand if timing is split between early and late NY windows.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Noted the primary mode controlled approximately <strong>64%</strong> of the timing distribution; the secondary mode (right side) controlled approximately <strong>36%.</strong></span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Identified the <strong>drop-off time at 10:30 AM:</strong>
+            <span class="quote">"If it does not hit by 10:30 — if we haven't hit it, we're more than likely not going to hit it. I'm not going to target it. That's anomaly data and I don't care about anomaly data. Care about thick data."</span>
+          </span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Checked London's OU histogram: <strong>75% probability of being broken.</strong> Mode left at 6:30–7:45 AM. Secondary mode right at 9:30–9:45 AM.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Checked Asia's OU histogram: <strong>68% probability of being hit.</strong> Primary timing window between 2:30 and 2:45 AM.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>For NY1 specifically: found a <strong>62% probability of False</strong> (reversal scenario) — noted it was "pretty typical" but not a tilted edge like 72–78% would be. Still valid — still traded the False scenario.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Cross-referenced: did the overnight range overspend its 10-day median? <strong>10-day median = 285 points. We put in 449 points.</strong> Way overspent — confirmed the high of the day was likely already in by 9:30.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Stated the inference: <strong>"I can expect for us to range the rest of the day — probably up to here. That's the highest probability."</strong></span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Went back to TradingView and marked: <strong>High Day window at 18:00–19:00 (0.1–0.3 basis points). Low Day window at 9:30–10:30.</strong></span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Drew the zone of interest: identified three clustering effects stacked together — <strong>midnight level, P12 mid, and London OU</strong> — all within a 50-handle / 20 basis point range. Called it a <strong>"zone of interest"</strong> confirming the high of the day was in.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- EXCEL DRILL -->
+    <div class="phase-group">
+      <div class="phase-label pl-drill">Excel Variable Drill — High Day / Low Day</div>
+      <ul class="blist">
+        <li>
+          <span class="bullet b2"></span>
+          <span>Added a <strong>High Day / Low Day column</strong> to the overnight variable matrix built in Step 1.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Tested <strong>Long True + Long True</strong>: asked students whether the 1,800 low day timing held regardless of what NY1 did.
+            <span class="quote">"It does not matter if NY1 goes Long True — that 1,800 is locked in. It does not matter if NY1 turns Long False — that 1,800 is locked in. All four NY1 variables lock in that 1,800 low day."</span>
+          </span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Result for Long True + Long True: <strong>all four NY1 outcomes supported the low day.</strong> Noted 59% probability for Asia OU and 73% for London OU being broken that session.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Tested <strong>Long True + Short False</strong>: three out of four NY1 outcomes supported the 1,800 low day. Short True in NY1 was the only one that contradicted it. <strong>Scored as "3."</strong></span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Noted on Long True + Short False: <strong>Asia OU at 76% probability</strong> with a secondary mode at 9:30–9:45 very close to the primary mode at 2:30–3:30 AM. Called this a "distinct characteristic" — distance from Asia OU matters in this setup.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Noted <strong>London OU at 83% probability</strong> on Long True + Short False — very high. Moved to next scenario.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Tested <strong>Short False + Long True</strong>: checked High Day / Low Day timing. Observed the typical high/low day window around the 1:00 AM area.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Tested bearish trending overnights — <strong>Short True + Short True</strong>: checked that high day timing. Confirmed <strong>Asia OU at 78%</strong> and <strong>London OU at around 75%.</strong></span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>For the Short True + Short True combo: noted a dominant <strong>9:30–10:30 high day window</strong> that shows up in this scenario — pointed this out as the source of the "high day in jeopardy" signal.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Tested <strong>Long False</strong> as NY1 result in bearish overnight context: found the high day distribution was <strong>not dominant in any hour window</strong> when combining into a 60-minute view.
+            <span class="quote">"When I cluster the hours together, there's no real edge here. There's one trend in market out of all of these that does not have a dominant high day, low day — and it's Long False."</span>
+          </span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Important finding from the drill: <strong>Long False in NY1 does not support an overnight high day.</strong> Short True in NY1 is the only one that supports the overnight high day in a bearish overnight setup.</span>
+        </li>
+        <li>
+          <span class="bullet b2"></span>
+          <span>Noted for bearish contradicting overnights: <strong>Asia OU at 89%</strong> and <strong>London at 81%</strong> — still high probability of being broken, but the high day is not supported.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- INSIGHT -->
+    <div class="phase-group">
+      <div class="phase-label pl-insight">Key Insight — The 3–4 PM Anomaly</div>
+      <ul class="blist">
+        <li>
+          <span class="bullet b-gold"></span>
+          <span>While on the Short False + Short True contradicting scenario, identified a <strong>dominant 3:00–4:00 PM high day cluster</strong> that looks like an anomaly in the full 20-year raw data.
+            <span class="quote">"When I look at it across time, it looks like all the other anomaly zones. But there are very specific variables that made up this 3-to-4 high day probability — and it wasn't spread across any of the variables."</span>
+          </span>
+        </li>
+        <li>
+          <span class="bullet b-gold"></span>
+          <span>Explained the statistical principle: <strong>a 4% probability at 1:45–2:00 AM across all 20 years gets diluted across all variable combinations.</strong> But when filtered to the specific overnight setup that created it, it becomes concentrated and meaningful signal — not noise.</span>
+        </li>
+        <li>
+          <span class="bullet b-gold"></span>
+          <span>Conclusion: <strong>"That 3-to-4 has to be accounted for"</strong> when trading in the specific overnight variable combination that produces it. Don't dismiss it as an anomaly just because it looks thin in the unfiltered view.</span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════
+       STEP 3 — DISTROS
+  ═══════════════════════════════════════════════════════════ -->
+  <div id="step3" class="step-block">
+
+    <div class="step-title-row">
+      <div class="step-num sn3">03</div>
+      <div class="step-title-text">
+        <h2>Distros</h2>
+        <div class="st-sub">Session distribution ranges · Overspent or underspent? · Cheap or trending market?</div>
+      </div>
+    </div>
+
+    <!-- LIVE CHART -->
+    <div class="phase-group">
+      <div class="phase-label pl-live">Live Chart — Sept 2 Walkthrough</div>
+      <ul class="blist">
+        <li>
+          <span class="bullet b3"></span>
+          <span>Stated his standard process: <strong>"The way I usually do it is I draw out my Distros for each session and the 10-day, lining the quarters up with the 10-day."</strong></span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>Drew the Distros for all four sessions on the chart: <strong>Asia, London, New York 1, New York 2.</strong></span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>Aligned the session Distros with the <strong>10-day median range</strong> using quarters lining up.</span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>Counted out loud how many times the session Distros <strong>overlapped the 10-day median range:</strong> <em>"one… two."</em></span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>Two overlaps → immediate market classification:
+            <span class="quote">"This is a very cheap market. I can expect a lot of retracements, a lot of higher highs, lower lows, higher lows, lower highs. Volatility is expanding in the quarterlys but not in the 10-day. I expect reversion-of-the-mean behavior, not trend behavior."</span>
+          </span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>Explained the physics behind this: <strong>"If a drop happens that is this big, it'll be met with an equal force that might not be as big but pretty close — a distribution going down meets the end of it, might overlap it a little bit, but will suck back into the range."</strong></span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>Checked Asia's Distro status: <strong>Asia did not overspend.</strong></span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>Checked London's Distro status: <strong>London did not overspend by much — overspent by approximately 25 basis points.</strong></span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>Fast-forwarded to 8:30 AM in the session: confirmed <strong>London was "definitely overspending"</strong> by that point. We went short — locked in.</span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>Cross-referenced with 10-day median: <strong>10-day median range = 285 points. We had already put in 449 points</strong> overnight. Over 150% of the expected median range already consumed.</span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>Conclusion from overspend: <strong>"I'm definitely expecting — if I start getting range-one behavior and I see that we put a low in at 9:30 — I can expect us to range the rest of the day up to here. That's the highest probability."</strong></span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- INSIGHT -->
+    <div class="phase-group">
+      <div class="phase-label pl-insight">Standard Deviation Insight (Advanced)</div>
+      <ul class="blist">
+        <li>
+          <span class="bullet b3"></span>
+          <span>Explained that the <strong>width between the green pill and red pill</strong> in the Pricing Cloud is actually the raw standard deviation of the session distribution — calculated correctly, not via social-media multiplier methods.</span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>When green and red pills are <strong>wide apart:</strong>
+            <span class="quote">"That tells me there's a lot of extra wiggles — which leads to a range. The thickness is telling me there was a lot of freaking wiggles between this range and this range. It goes up and down, up and down, up and down further within the range."</span>
+          </span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>When green and red pills are <strong>close together:</strong> <em>"That indicates a trend."</em> Low variance in the distribution means price moved more cleanly in one direction with fewer reversals.</span>
+        </li>
+        <li>
+          <span class="bullet b3"></span>
+          <span>Deliberately chose not to teach kurtosis or skewness: <strong>"I'm not going to teach any of you guys because you guys are going to get confused and it's going to be distracting."</strong> — deliberately keeping scope tight to what's needed.</span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════
+       STEP 4 — PRICING CLOUDS
+  ═══════════════════════════════════════════════════════════ -->
+  <div id="step4" class="step-block">
+
+    <div class="step-title-row">
+      <div class="step-num sn4">04</div>
+      <div class="step-title-text">
+        <h2>Pricing Clouds</h2>
+        <div class="st-sub">Expected price model · Green/red pill · Four-Step Reversal trigger</div>
+      </div>
+    </div>
+
+    <!-- LIVE CHART -->
+    <div class="phase-group">
+      <div class="phase-label pl-live">Live Chart — Sept 2 Walkthrough</div>
+      <ul class="blist">
+        <li>
+          <span class="bullet b4"></span>
+          <span>With the Short False as primary scenario (higher probability over Short True continuing), described what the Pricing Cloud looks like for this setup: <strong>green pill approach — price drops to a low around 8:55, then reverses back up.</strong></span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Noted he had it <strong>memorized</strong> from repetition: <em>"I've done this enough times. But you should be doing it completely the same way every single time until you've got it memorized."</em></span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Observed the green pill and red pill were <strong>far apart</strong> — confirming Step 3's finding (2 overlaps = cheap market = high variance). Wide pills → ranging behavior expected.</span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Explained the two possible cloud paths: <strong>green pill path</strong> (Short False — price drops then reverses) or <strong>Short True path</strong> (the alternative if no reversal forms). Distance between the two pills signaled that a range — not a trend — was most likely.</span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Checked the Short False cloud: low expected around <strong>0.9 to 1.4</strong> range. Noted the market was already overspending that zone at the time of the live call — putting Short True "in jeopardy" of being the correct scenario.</span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Stated decision rule for jeopardy: <strong>"I still have to go with the higher probability movement which is Short False — which is down to go up."</strong> Don't abandon the primary scenario just because price is testing it.</span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Identified the primary target for the reversal trade: <strong>P12 mid at 85% probability,</strong> with the mode and median sitting right at the 9:30–9:45 window. Called it <em>"a very fun place to go."</em></span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Set up the full trade plan:
+            <span class="quote">"All I have to do is say — where's my high day? 18:00 to 19:00, between 0.1 and 0.3. My low day is 9:30 to 10:30 — giving me overlap for a mode-to-median right here."</span>
+          </span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Stated the fallback: <strong>"If I don't see this and I don't see that Four-Step Reversal, we're going to the True side of the house."</strong> — Short True path activates if the primary reversal doesn't materialize at drop-off time.</span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Defined the Short True fallback path: <strong>low expected between 1.7 (mode) and 2.2 (median).</strong> Still around the Distro area even in the True scenario.</span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Explained the execution plan once the Four-Step Reversal confirms: <strong>"Cover my queen on up, then add to cover. Add to cover and have runners going at least bare minimum to the highest probable target."</strong></span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Noted the 1.4% distance from the previous day low as additional context — even for a Short True scenario, expecting reversal before the final leg down.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- INDEPENDENT VARIABLES CLOSE -->
+    <div class="phase-group">
+      <div class="phase-label pl-conc">Closing — Independent Variable Stacking</div>
+      <ul class="blist">
+        <li>
+          <span class="bullet b4"></span>
+          <span>Clarified what "daily profile" uses for its measurements: <strong>historical session data — what Asia did, what London did, what the prior two sessions did.</strong> Not open/close. Not candle patterns. Purely historical session sequences.</span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Clarified what Candle Science uses: <strong>open, high, low, close — a 2-candle lookback with if-then statements.</strong> Completely independent of the daily profile measurements.</span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Clarified what MF (12-hour MA) uses: <strong>local market context — the 12-hour moving average.</strong> Completely independent of both daily profile and candle science.</span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Named all four as probability stacks:
+            <span class="quote">"Probability stack one is daily profile. Candle science is a completely independent measurement. MF is bringing in the local market — that's a completely independent measurement of candle science and daily profile."</span>
+          </span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Referenced institutional validation: <strong>"You listen to Jim Simons, you listen to any of the great quants — there's not a hedge fund that doesn't do this. They have independent, completely independent measured variables overlaying on top of each other to place decisions from."</strong></span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Referenced True/False breakouts as an additional layer: <strong>"This is based off daily profile — another layer of data that says 'you probably should expect a reversal here.'"</strong></span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Stated the convergence rule — the moment to act:
+            <span class="quote">"If candle science is saying look for a reversal here. If daily profile is saying look for reversal here. If your breaker happens on the five-minute or you do get that Four-Step Reversal at 9:30 — you're going to smack this with everything you got towards bias."</span>
+          </span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Stated the mindset for getting stopped out: <strong>"If you get stopped out of the reversal — smile. Because you know that over the next 100 days, you should place the same trade if the same scenario happens over and over again."</strong> Process over outcome.</span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Final instruction:
+            <span class="quote">"Instead of trusting the database, start learning how it operates. So it's ingrained in your brain. It'll help you over time."</span>
+          </span>
+        </li>
+        <li>
+          <span class="bullet b4"></span>
+          <span>Closed class: <strong>"Was this class helpful?"</strong> — confirmed the lesson was complete. Directed students to finish filling out the spreadsheet with remaining variable combinations for homework.</span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+
+  <footer>
+    <div class="fl">Week 3 · Day 4 · Sequential Log</div>
+    <div class="fr">
+      <span class="fc">Variables &amp; OUs</span>
+      <span class="fc">High / Low Day</span>
+      <span class="fc">Distros</span>
+      <span class="fc">Pricing Clouds</span>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
